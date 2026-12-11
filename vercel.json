@@ -6,7 +6,7 @@
       "destination": "/test.html"
     },
     {
-      "source": "/((?!privacy\\.html|test\\.html|delete-account\\.html|landing\\.html|app\\.html|og\\.png|shots/|assets/|favicon\\.svg).*)",
+      "source": "/((?!\\.well-known/|privacy\\.html|test\\.html|delete-account\\.html|landing\\.html|app\\.html|og\\.png|shots/|assets/|favicon\\.svg).*)",
       "destination": "/app.html"
     }
   ],
@@ -32,7 +32,11 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+          "value": "accelerometer=(), bluetooth=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), payment=(), serial=(), usb=()"
+        },
+        {
+          "key": "X-Permitted-Cross-Domain-Policies",
+          "value": "none"
         },
         {
           "key": "Cross-Origin-Opener-Policy",

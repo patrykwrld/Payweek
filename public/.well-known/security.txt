@@ -1,0 +1,10 @@
+# Found a security problem in Payweek? Thank you. Please email us before
+# telling anyone else, and give us a reasonable time to fix it.
+#
+# Payweek holds people's hours and pay. Please don't access, change or
+# keep anybody's data but your own while testing.
+Contact: mailto:privacy@payweek.app
+Expires: 2027-12-11T00:00:00.000Z
+Preferred-Languages: en, pl
+Canonical: https://payweek.app/.well-known/security.txt
+Policy: https://payweek.app/privacy.html
