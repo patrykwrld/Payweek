@@ -18,7 +18,7 @@
       })()
     </script>
     <title>Payweek — know what you're owed before payday</title>
-    <meta name="description" content="Payweek works out what you're owed for the shifts you've worked, and tells you if your payslip is short. Built for UK agency workers paid weekly." />
+    <meta name="description" content="Free on Google Play. Payweek works out what you're owed for the shifts you've worked and tells you if your payslip is short. Built for UK agency workers paid weekly." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href="https://payweek.app/" />
     <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -267,56 +267,8 @@
         max-width: 30rem; margin: 0 0 2.25rem;
       }
 
-      /* ── the signup field ───────────────────────────────────────── */
-      form { max-width: 30rem; }
-      .field {
-        display: flex; align-items: center; gap: 0.5rem;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        padding: 0.4rem 0.4rem 0.4rem 1.25rem;
-        transition: border-color 0.35s var(--ease), box-shadow 0.35s var(--ease), background 0.35s var(--ease);
-      }
-      .field:focus-within {
-        border-color: rgba(94, 155, 255, 0.5);
-        background: rgba(94, 155, 255, 0.05);
-        box-shadow: 0 0 0 4px rgba(94, 155, 255, 0.1);
-      }
-      .field input {
-        flex: 1; min-width: 0; background: none; border: 0; outline: none;
-        color: var(--ink); font: inherit; font-size: 1rem; padding: 0.7rem 0;
-      }
-      .field input::placeholder { color: var(--muted); }
-      .field button {
-        flex: none; border: 0; cursor: pointer;
-        background: linear-gradient(180deg, #6ea6ff, #4e8cf5);
-        color: #06101f; font: inherit; font-weight: 650; font-size: 0.97rem;
-        border-radius: 999px; padding: 0.78rem 1.4rem;
-        box-shadow: 0 6px 18px rgba(78, 140, 245, 0.3);
-        transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), filter 0.3s var(--ease);
-      }
-      .field button:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(78, 140, 245, 0.4); filter: brightness(1.05); }
-      .field button:active { transform: translateY(0); }
-      .field button[disabled] { opacity: 0.55; cursor: default; transform: none; box-shadow: none; }
-
       .hint { font-size: 0.86rem; color: var(--muted); margin: 0.95rem 0 0; }
-      .note { margin: 0.85rem 0 0; font-size: 0.95rem; min-height: 1.4rem; }
-      .note.ok { color: #62d6a0; }
-      .note.bad { color: #ff7b7b; }
-      .pot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
-      /* Android visitors can have the app today; everybody else is waiting
-         on Google. Hidden until the script works out which, so a page with
-         no JavaScript shows the waitlist — the thing that works for
-         everyone — rather than an invitation most readers cannot accept. */
-      .droid { display: none; margin-top: 1.7rem; padding: 1.15rem 1.3rem;
-        border: 1px solid rgba(94, 155, 255, 0.26); border-radius: 18px;
-        background: rgba(94, 155, 255, 0.06); }
-      .droid.on { display: block; }
-      .droid h2 { margin: 0; font-size: 1.02rem; font-weight: 700; color: var(--ink);
-        letter-spacing: -0.01em; }
-      .droid p { margin: 0.5rem 0 0; font-size: 0.92rem; line-height: 1.55; color: var(--body); }
-      .droid .cta { margin-top: 1.05rem; padding: 0.62rem 1.3rem; font-size: 0.93rem; }
 
       /* ── the phone ──────────────────────────────────────────────── */
       .art { position: relative; display: flex; justify-content: center; margin-top: 3.5rem; }
@@ -399,7 +351,7 @@
         padding: 0 0 5rem;
       }
       .close p {
-        font-size: 1.18rem; letter-spacing: -0.02em; color: var(--ink);
+        font-size: clamp(1.35rem, 3.2vw, 1.85rem); font-weight: 650; line-height: 1.25; letter-spacing: -0.03em; color: var(--ink);
         margin: 0 0 1.4rem; max-width: 32rem; margin-inline: auto;
       }
       .cta {
@@ -414,6 +366,92 @@
         border-color: rgba(94, 155, 255, 0.45);
         transform: translateY(-1px);
       }
+
+
+      /* ── the download button. Filled, the only filled thing on the page,
+            so the eye has exactly one place to land. ───────────────── */
+      .store {
+        display: inline-flex; align-items: center; gap: 0.75rem;
+        background: var(--accent); color: #061018;
+        border-radius: 16px; padding: 0.8rem 1.35rem 0.8rem 1.1rem;
+        font-weight: 750; font-size: 1.12rem; letter-spacing: -0.02em; line-height: 1.1;
+        box-shadow: 0 14px 34px rgba(94, 155, 255, 0.28), 0 1px 0 rgba(255,255,255,0.35) inset;
+        transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+      }
+      .store:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rgba(94, 155, 255, 0.36), 0 1px 0 rgba(255,255,255,0.35) inset; }
+      .store svg { width: 1.45rem; height: 1.45rem; flex: none; }
+      .store small { display: block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; opacity: 0.75; }
+      .get { margin-top: 0.4rem; }
+      .trust { display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; margin: 1.15rem 0 0; padding: 0; list-style: none; font-size: 0.9rem; color: var(--body); }
+      .trust li { display: inline-flex; align-items: center; gap: 0.45rem; }
+      .trust li::before { content: ''; width: 14px; height: 14px; flex: none;
+        background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%2362d6a0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+      .get .hint a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+
+      /* ── sections ───────────────────────────────────────────────── */
+      .sec { padding: 0 0 5.5rem; }
+      .eyebrow { font-size: 0.75rem; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-2); margin: 0 0 0.8rem; }
+      .sec h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); line-height: 1.12; letter-spacing: -0.035em; font-weight: 700; margin: 0 0 1rem; text-wrap: balance; max-width: 34rem; }
+      .sec .intro { color: var(--body); font-size: 1.04rem; max-width: 34rem; margin: 0 0 2.2rem; }
+
+      /* the problem: a payslip only shows the answer */
+      .split { display: grid; gap: 2.5rem; align-items: center; }
+      @media (min-width: 62rem) { .split { grid-template-columns: 1fr 1fr; gap: 4.5rem; } .split.flip > :first-child { order: 2; } }
+      .ledger { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 0.4rem 1.4rem; max-width: 30rem; }
+      .ledger .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+      .ledger .row:last-child { border-bottom: 0; }
+      .ledger .row span { color: var(--body); }
+      .ledger .row b { font-size: 1.35rem; letter-spacing: -0.02em; }
+      .ledger .short span, .ledger .short b { color: #ff7b7b; }
+      .ex { font-size: 0.8rem; color: var(--muted); margin: 0.8rem 0 0; }
+      .shot { display: flex; justify-content: center; }
+      .shot img { width: 100%; max-width: 300px; height: auto; border-radius: 26px; border: 1px solid var(--line-2); box-shadow: 0 30px 60px rgba(0,0,0,0.5); background: #0d1117; }
+
+      /* how it works: a real sequence, so it is numbered */
+      .steps { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); counter-reset: s; margin: 0; padding: 0; list-style: none; }
+      .steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1.4rem 1.5rem 1.5rem; }
+      .steps li::before { content: counter(s); display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; margin-bottom: 0.9rem;
+        font-weight: 750; font-size: 0.95rem; color: var(--accent); background: rgba(94,155,255,0.12); border: 1px solid rgba(94,155,255,0.3); }
+      .steps h3 { margin: 0 0 0.4rem; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.015em; }
+      .steps p { margin: 0; color: var(--body); font-size: 0.96rem; }
+
+      /* what's the catch */
+      .nots { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; max-width: 30rem; }
+      .nots li { display: flex; gap: 0.8rem; align-items: baseline; font-size: 1.05rem; }
+      .nots li::before { content: '✕'; color: #ff7b7b; font-weight: 800; flex: none; }
+
+      /* tell a mate */
+      .share { text-align: center; background: linear-gradient(160deg, rgba(94,155,255,0.12), rgba(255,214,158,0.05)); border: 1px solid rgba(94,155,255,0.22); border-radius: 24px; padding: 2.6rem 1.5rem; }
+      .share h2, .share .intro { margin-inline: auto; }
+      .share .intro { margin-bottom: 1.6rem; }
+      .btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
+      .btns button { font: inherit; cursor: pointer; background: transparent; }
+      .follow { margin: 1.6rem 0 0; font-size: 0.92rem; color: var(--body); }
+      .follow a { color: var(--ink); font-weight: 600; }
+
+      /* questions */
+      .faq { max-width: 44rem; }
+      .faq details { border-bottom: 1px solid var(--line); }
+      .faq summary { cursor: pointer; list-style: none; padding: 1.15rem 2rem 1.15rem 0; font-weight: 600; font-size: 1.04rem; position: relative; }
+      .faq summary::-webkit-details-marker { display: none; }
+      .faq summary::after { content: '+'; position: absolute; right: 0.2rem; top: 1rem; font-size: 1.4rem; color: var(--accent); transition: transform 0.3s var(--ease); }
+      .faq details[open] summary::after { transform: rotate(45deg); }
+      .faq details p { margin: 0 0 1.2rem; color: var(--body); max-width: 38rem; }
+      .faq summary:focus-visible, .store:focus-visible, .cta:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+
+      /* the sticky bar: phones only, and only once the hero button has
+         scrolled away, so it never sits on top of its own twin. */
+      .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: none;
+        padding: 0.7rem max(1rem, env(safe-area-inset-right)) calc(0.7rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+        background: rgba(8, 11, 16, 0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--line); transform: translateY(110%); transition: transform 0.4s var(--ease); }
+      .dock.on { transform: none; }
+      .dock .in { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; max-width: 30rem; margin: 0 auto; }
+      .dock p { margin: 0; font-size: 0.86rem; line-height: 1.3; color: var(--body); }
+      .dock p b { color: var(--ink); display: block; font-size: 0.95rem; }
+      .dock .store { padding: 0.6rem 1rem; font-size: 0.98rem; border-radius: 13px; box-shadow: none; }
+      .dock .store svg { width: 1.15rem; height: 1.15rem; }
+      @media (max-width: 40rem) { .dock { display: block; } footer { padding-bottom: 7rem; } }
 
       /* ── footer ─────────────────────────────────────────────────── */
       footer {
@@ -459,39 +497,25 @@
 
       <main class="hero">
         <div>
-          <span class="pill rise d1"><i class="dot"></i>Coming to Google Play</span>
+          <span class="pill rise d1"><i class="dot"></i>Now on Google Play · Free</span>
 
           <h1 class="rise d2">Know what you're owed <em>before payday</em>.</h1>
 
           <p class="lede rise d3">
-            Payweek prices every shift you work — night rates, weekend rates,
-            breaks, shifts that run past midnight — and tells you when a payslip
-            comes up short.
+            Payweek prices every shift you work &mdash; night rates, weekend rates,
+            breaks, shifts that run past midnight &mdash; and tells you when a payslip
+            comes up short. Built for UK agency workers paid weekly.
           </p>
 
-          <form id="signup" class="rise d4" novalidate>
-            <div class="field">
-              <label for="email" class="pot">Your email address</label>
-              <input id="email" name="email" type="email" inputmode="email"
-                     autocomplete="email" placeholder="you@example.com" required />
-              <!-- Honeypot. Bots fill every field they find; people never see it. -->
-              <input class="pot" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
-              <button type="submit" id="go">Notify me</button>
-            </div>
-            <p class="note" id="note" role="status" aria-live="polite"></p>
-            <p class="hint">One email the day it launches. Nothing else, ever.</p>
-          </form>
-
-          <!-- Outside the form on purpose: the submit handler replaces the
-               form's innerHTML on success, and this would go with it. -->
-          <div class="droid" id="droid">
-            <h2>You&rsquo;re on Android &mdash; you don&rsquo;t have to wait.</h2>
-            <p>
-              Payweek is in closed testing on Google Play right now. Join the
-              test and it installs like any other app, and updates like one
-              too. Two steps, about a minute.
-            </p>
-            <a class="cta" href="/test">Join the test &rarr;</a>
+          <div class="get rise d4" id="get">
+            <a class="store" href="https://play.google.com/store/apps/details?id=app.payweek&amp;referrer=utm_source%3Dpayweek.app%26utm_medium%3Dhero" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Free on</small>Google Play</span></a>
+            <ul class="trust">
+              <li>Free, no ads</li>
+              <li>Your agency never sees it</li>
+              <li>Works offline</li>
+            </ul>
+            <p class="hint">Android 7 and newer. On an iPhone?
+              <a href="/app">Use it in your browser</a> &mdash; same account, same shifts.</p>
           </div>
         </div>
 
@@ -503,24 +527,122 @@
         </div>
       </main>
 
-      <section class="points">
+      <section class="sec split">
+        <div>
+          <p class="eyebrow">Why it exists</p>
+          <h2>A payslip shows the answer. It never shows the working.</h2>
+          <p class="intro">
+            A night that runs past midnight, a break taken off the wrong band,
+            a rate that never went up after you agreed a new one. Each one is a
+            few pounds on a single payslip, and nobody checks a few pounds.
+            Over a year of weekly pay, it adds up.
+          </p>
+          <div class="ledger" role="group" aria-label="Example payslip check">
+            <div class="row"><span>The payslip said</span><b>£437.53</b></div>
+            <div class="row"><span>The hours came to</span><b>£467.53</b></div>
+            <div class="row short"><span>Short by</span><b>£30.00</b></div>
+          </div>
+          <p class="ex">An example week, worked out by Payweek from four shifts.</p>
+        </div>
+        <div class="shot">
+          <img src="/shots/check.png" width="416" height="732" loading="lazy"
+               alt="Payweek's payslip check: the payslip said £437.53, the logged hours come to £467.53, so it reports £30.00 short and lists each shift." />
+        </div>
+      </section>
+
+      <section class="sec">
+        <p class="eyebrow">How it works</p>
+        <h2>Two minutes to set up. Two taps a shift.</h2>
+        <ol class="steps">
+          <li><h3>Add your agency once</h3><p>Your base rate, night and weekend rates, and when your pay week starts. Two agencies? Add both.</p></li>
+          <li><h3>Log each shift</h3><p>Start, finish, break. It splits the hours across the right rates, even past midnight.</p></li>
+          <li><h3>Check the payslip</h3><p>Type in what you were paid. It tells you straight away if the money matches the hours.</p></li>
+        </ol>
+      </section>
+
+      <section class="points sec">
         <div class="point">
           <h3>It knows your real rate</h3>
-          <p>Set each agency up once. A night rate between any two times, a weekend rate, a one-off rate when you've done a deal.</p>
+          <p>A night rate between any two times, a weekend rate, a one-off rate when you've done a deal.</p>
         </div>
         <div class="point">
           <h3>Midnight doesn't break it</h3>
           <p>A shift running 18:00 to 02:00 is split across the right rates, and unpaid breaks come off the band they actually fall in.</p>
         </div>
         <div class="point">
+          <h3>What lands in your account</h3>
+          <p>Add your tax code for a take-home estimate after tax, NI, student loan and pension. An estimate, so you have something to check the payslip against.</p>
+        </div>
+        <div class="point">
+          <h3>Holiday pay you've built up</h3>
+          <p>Every hour worked builds up 12.07% in holiday pay. Payweek keeps the record, so claiming it isn't your word against theirs.</p>
+        </div>
+        <div class="point">
+          <h3>Share the week</h3>
+          <p>Turn any week into a picture for WhatsApp, a partner, or the agency's payroll inbox when something doesn't add up.</p>
+        </div>
+        <div class="point">
           <h3>Yours to take away</h3>
-          <p>No ads, no tracking, no analytics. Export everything to a spreadsheet or delete it, whenever you like.</p>
+          <p>Export everything to a spreadsheet, or delete your account and every shift with it, whenever you like.</p>
         </div>
       </section>
 
+      <section class="sec split flip">
+        <div class="shot">
+          <img src="/shots/breakdown.png" width="416" height="732" loading="lazy"
+               alt="Payweek's breakdown of a week, shift by shift, with the pay for each." />
+        </div>
+        <div>
+          <p class="eyebrow">What's the catch?</p>
+          <h2>There isn't one. Here's what Payweek doesn't do.</h2>
+          <ul class="nots">
+            <li>No adverts, and none coming</li>
+            <li>No tracking, no analytics</li>
+            <li>Doesn't sell anything to your agency</li>
+            <li>Doesn't share your hours with anyone</li>
+          </ul>
+          <p class="intro" style="margin-top:1.6rem">
+            It's free because it's a tool, not a business model built on your data.
+            Read exactly what's stored in the <a href="/privacy.html">privacy policy</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="share">
+          <p class="eyebrow">Pass it on</p>
+          <h2>Know someone on agency shifts?</h2>
+          <p class="intro">Payweek spreads the way agency work does: one workmate telling another. Thirty seconds of yours could catch a short payslip of theirs.</p>
+          <div class="btns">
+            <a class="cta" id="wa" href="https://wa.me/?text=Free%20app%20that%20checks%20your%20agency%20pay%20before%20payday%3A%20nights%2C%20weekends%2C%20breaks%2C%20holiday%20pay.%20https%3A%2F%2Fpayweek.app" rel="noopener">Send on WhatsApp</a>
+            <button class="cta" id="sharebtn" type="button">Copy the link</button>
+          </div>
+          <p class="follow">Follow along for payslip tips and new features:
+            <a href="https://www.instagram.com/payweek.app/" rel="noopener">Instagram</a> ·
+            <a href="https://www.threads.com/@payweek.app" rel="noopener">Threads</a></p>
+        </div>
+      </section>
+
+      <section class="sec faq">
+        <p class="eyebrow">Questions</p>
+        <h2>Before you install</h2>
+        <details><summary>Is it really free?</summary>
+          <p>Yes. No adverts, no subscription, no paid tier. Every feature is in the free app.</p></details>
+        <details><summary>Will my agency know I'm using it?</summary>
+          <p>No. Your shifts and pay are visible to your account only. Payweek never contacts or shares anything with an agency. If you want to show them a week, you send it yourself.</p></details>
+        <details><summary>Is the take-home figure exact?</summary>
+          <p>National Insurance and student loan are worked out exactly. Income tax is an estimate, because Payweek can't see other jobs or what you've already paid this tax year. It's something to check your payslip against, not a payslip and not financial advice.</p></details>
+        <details><summary>Does it work with my agency?</summary>
+          <p>It works with any agency, because you put in the rates from your own contract. Add as many agencies as you work for.</p></details>
+        <details><summary>I'm on an iPhone.</summary>
+          <p>Open <a href="/app">payweek.app/app</a> in Safari and use it in the browser. It's the same app, and your account works on both if you switch phones.</p></details>
+        <details><summary>What happens to my data if I stop?</summary>
+          <p>Delete your account from the app's Setup screen and everything goes with it. You can export a spreadsheet first.</p></details>
+      </section>
+
       <section class="close">
-        <p>Payweek is finished and in closed testing on Google Play right now.</p>
-        <a class="cta" href="#email" id="jump">Get the launch email</a>
+        <p>Your next payslip is coming. Know what it should say.</p>
+        <a class="store" href="https://play.google.com/store/apps/details?id=app.payweek&amp;referrer=utm_source%3Dpayweek.app%26utm_medium%3Dfooter" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Free on</small>Google Play</span></a>
       </section>
 
       <footer>
@@ -541,115 +663,69 @@
       </footer>
     </div>
 
+
+    <div class="dock" id="dock" aria-hidden="true">
+      <div class="in">
+        <p><b>Payweek</b>Free · no ads</p>
+        <a class="store" href="https://play.google.com/store/apps/details?id=app.payweek&amp;referrer=utm_source%3Dpayweek.app%26utm_medium%3Dsticky" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Free on</small>Google Play</span></a>
+      </div>
+    </div>
+
     <script>
-      // Reveal the points as they come into view. IntersectionObserver rather
-      // than a scroll handler so it costs nothing on a cheap phone, and it
-      // degrades to simply visible if the API is missing.
       ;(function () {
+        // Reveal the cards as they come into view. IntersectionObserver
+        // rather than a scroll handler so it costs nothing on a cheap phone,
+        // and everything is simply visible if the API is missing.
         var items = document.querySelectorAll('.point')
-        if (!('IntersectionObserver' in window)) {
+        var hasIO = 'IntersectionObserver' in window
+        if (!hasIO) {
           items.forEach(function (el) { el.classList.add('seen') })
-          return
-        }
-        var io = new IntersectionObserver(
-          function (entries) {
+        } else {
+          var io = new IntersectionObserver(function (entries) {
             entries.forEach(function (e, i) {
               if (!e.isIntersecting) return
               setTimeout(function () { e.target.classList.add('seen') }, i * 90)
               io.unobserve(e.target)
             })
-          },
-          { rootMargin: '0px 0px -12% 0px' }
-        )
-        items.forEach(function (el) { io.observe(el) })
-      })()
-    </script>
-
-    <script>
-      // Scrolling to the field is not much use if the cursor is not in it.
-      document.getElementById('jump').addEventListener('click', function () {
-        setTimeout(function () { document.getElementById('email').focus() }, 500)
-      })
-
-      // The publishable key is meant to be public. It is safe here because the
-      // launch_signups table has an insert policy and deliberately no select
-      // policy — this key can add an address and cannot read the list back.
-      var URL_ = 'https://jcwxxtimhrlzaojadmhx.supabase.co/rest/v1/launch_signups'
-      var KEY = 'sb_publishable_PXDZo1oea43av5x4lIj3lg_1vGP_8AI'
-
-      var form = document.getElementById('signup')
-      var note = document.getElementById('note')
-      var go = document.getElementById('go')
-
-      // Which channel sent them. Every signup used to record 'landing', so a
-      // week of posting produced one undifferentiated list and no way to tell
-      // which platform was worth the effort. Links go out as
-      // payweek.app/?s=fb-nights, and the tag lands in the row.
-      // Kept to [a-z0-9-] and 32 chars: it goes straight into a table whose
-      // insert policy caps source at 64, and there is no reason to accept
-      // anything a person would not type into a link themselves.
-      var SOURCE = (function () {
-        try {
-          var raw = new URLSearchParams(location.search).get('s') || ''
-          var clean = raw.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32)
-          return clean || 'direct'
-        } catch (e) {
-          return 'direct'
-        }
-      })()
-
-      function say(text, cls) {
-        note.textContent = text
-        note.className = 'note ' + (cls || '')
-      }
-
-      form.addEventListener('submit', function (e) {
-        e.preventDefault()
-        var email = document.getElementById('email').value.trim()
-        if (form.company.value) { say('Thanks — you’re on the list.', 'ok'); return }
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-          say('That doesn’t look like an email address.', 'bad')
-          return
+          }, { rootMargin: '0px 0px -12% 0px' })
+          items.forEach(function (el) { io.observe(el) })
         }
 
-        go.disabled = true
-        say('')
-
-        fetch(URL_, {
-          method: 'POST',
-          headers: {
-            apikey: KEY,
-            Authorization: 'Bearer ' + KEY,
-            'Content-Type': 'application/json',
-            Prefer: 'return=minimal'
-          },
-          body: JSON.stringify({ email: email, source: SOURCE })
-        }).then(function (r) {
-          // 409 is the unique index doing its job: they already signed up.
-          // From where they are standing that is a success.
-          if (r.ok || r.status === 409) {
-            form.innerHTML =
-              '<p class="note ok" style="font-size:1.05rem;margin:0">Thanks — you’re on the list. ' +
-              'You’ll get one email the day Payweek is live.</p>'
-            return
+        // The sticky download bar appears once the hero's own button has
+        // scrolled out of sight, and goes again when the closing button is on
+        // screen, so there are never two download buttons in view at once.
+        var dock = document.getElementById('dock')
+        var hero = document.getElementById('get')
+        var close = document.querySelector('.close')
+        if (dock && hero && close && hasIO) {
+          var heroGone = false, closeShown = false
+          var sync = function () {
+            var on = heroGone && !closeShown
+            dock.classList.toggle('on', on)
+            dock.setAttribute('aria-hidden', on ? 'false' : 'true')
           }
-          throw new Error(String(r.status))
-        }).catch(function () {
-          go.disabled = false
-          say('That didn’t save. Try again, or email privacy@payweek.app.', 'bad')
-        })
-      })
-
-      // The badge says "coming to Google Play", which is true of the public
-      // release and misleading to somebody who can install it this minute.
-      if (/Android/i.test(navigator.userAgent)) {
-        var droid = document.getElementById('droid')
-        if (droid) droid.classList.add('on')
-        var pill = document.querySelector('.pill')
-        if (pill) {
-          pill.lastChild.textContent = 'In testing on Google Play'
+          new IntersectionObserver(function (e) { heroGone = !e[0].isIntersecting; sync() }).observe(hero)
+          new IntersectionObserver(function (e) { closeShown = e[0].isIntersecting; sync() }).observe(close)
         }
-      }
+
+        // Share: the phone's own share sheet where there is one, otherwise
+        // copy the link. The plain address, no tracking parameters.
+        var btn = document.getElementById('sharebtn')
+        var LINK = 'https://payweek.app'
+        if (btn) {
+          if (navigator.share) btn.textContent = 'Share the link'
+          btn.addEventListener('click', function () {
+            if (navigator.share) {
+              navigator.share({ title: 'Payweek', text: 'Free app that checks your agency pay before payday.', url: LINK }).catch(function () {})
+              return
+            }
+            var done = function () { btn.textContent = 'Link copied'; setTimeout(function () { btn.textContent = 'Copy the link' }, 1800) }
+            if (navigator.clipboard) navigator.clipboard.writeText(LINK).then(done, function () { prompt('Copy this link:', LINK) })
+            else prompt('Copy this link:', LINK)
+          })
+        }
+      })()
     </script>
+
   </body>
 </html>
