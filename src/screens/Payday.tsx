@@ -17,7 +17,7 @@ import { nextWeekToCheck } from '../lib/payslipCheck'
 import { parsePoundsToPence } from '../lib/money'
 import { useInsertPayslip, usePayslips, useProfile } from '../lib/queries'
 import { TakeHome } from '../components/TakeHome'
-import { takeHomeSetup } from '../lib/tax'
+import { agencyTakeHome, codeForAgency, takeHomeSetup } from '../lib/tax'
 import { formatDay, todayISO } from '../lib/weeks'
 
 /**
@@ -229,6 +229,22 @@ export function Payday() {
     byAgency.set(week.agency.id, list)
   }
 
+  // Two agencies both given the full allowance read the tax low on the
+  // second. Judged over the agencies on this screen, by what each has
+  // earned in total here, so the link goes to the likelier second job.
+  const doubled = takeHome
+    ? agencyTakeHome(
+        takeHome,
+        [...byAgency.entries()].map(([agencyId, list]) => ({
+          agencyId,
+          grossPence: list.reduce((acc, w) => acc + w.grossPence, 0),
+        })),
+        agencies,
+      ).fixAgencyId
+    : null
+  const offerTaxCode =
+    !takeHome && profile.data != null && !profile.data.tax_code && weeks.length > 0
+
   return (
     <>
       <ScreenTitle>Payday</ScreenTitle>
@@ -246,6 +262,29 @@ export function Payday() {
           title="Nothing to pay yet"
           hint="Log shifts and each agency's pay weeks appear here with what to expect in the packet."
         />
+      )}
+
+      {doubled && (
+        <Link
+          to={`/agencies/${doubled}#tax`}
+          className="press mb-5 block rounded-2xl border border-warn/40 bg-warn/5 p-3.5 text-[13px] leading-snug text-ink"
+        >
+          Every agency here is on your main tax code, so the take-home on all but one
+          reads high. A second job&rsquo;s payslip usually shows <b>BR</b>.{' '}
+          <span className="font-semibold text-accent">Set that agency&rsquo;s code ›</span>
+        </Link>
+      )}
+      {offerTaxCode && (
+        <Link
+          to="/settings#tax"
+          className="press mb-5 flex items-center justify-between gap-2 rounded-2xl border border-edge bg-surface p-3.5 text-[13px] text-muted"
+        >
+          <span>
+            See each week after tax, NI and pension —{' '}
+            <span className="font-semibold text-accent">add your tax code</span>
+          </span>
+          <span aria-hidden className="text-faint">›</span>
+        </Link>
       )}
 
       <div className="space-y-7">
@@ -303,8 +342,12 @@ export function Payday() {
                           // worked on weekly thresholds to match the figure
                           // sitting above it.
                           <TakeHome
-                            grossPence={week.grossPence}
-                            code={takeHome.code}
+                            parts={[
+                              {
+                                grossPence: week.grossPence,
+                                code: codeForAgency(takeHome, week.agency),
+                              },
+                            ]}
                             cycle="weekly"
                             extras={takeHome.extras}
                           />

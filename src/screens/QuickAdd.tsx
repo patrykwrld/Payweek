@@ -16,7 +16,7 @@ import { buildAgencyWeeks } from '../lib/payday'
 import { nextWeekToCheck } from '../lib/payslipCheck'
 import { weekPulse } from '../lib/weekPulse'
 import { looksLikeYesterday, previousDay } from '../lib/shiftDay'
-import { takeHomeSetup } from '../lib/tax'
+import { agencyTakeHome, takeHomeSetup } from '../lib/tax'
 import { formatDay, nowTime, todayISO } from '../lib/weeks'
 import type { Tables } from '../lib/database.types'
 
@@ -99,6 +99,10 @@ export function QuickAdd() {
   const today = todayISO()
   const priced = priceShifts(shifts, agencies, rules)
   const pulse = weekPulse(shifts, agencies, rules, today)
+  const setup = takeHomeSetup(profile.data)
+  const weekTakeHome = setup
+    ? { ...agencyTakeHome(setup, pulse.byAgency, agencies), extras: setup.extras }
+    : null
 
   // Only ask once the payslips are in hand; asking about a week that has
   // already been checked is worse than not asking at all.
@@ -221,7 +225,7 @@ export function QuickAdd() {
 
       <WeekHero
         pulse={pulse}
-        takeHome={takeHomeSetup(profile.data)}
+        takeHome={weekTakeHome}
         offerTakeHome={profile.data != null && !profile.data.tax_code}
       />
 

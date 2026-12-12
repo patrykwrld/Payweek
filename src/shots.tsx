@@ -42,6 +42,7 @@ const agencies: Tables<'agencies'>[] = [
     pay_cycle: 'weekly',
     pay_week_start_day: 1,
     pay_delay_days: 5,
+    tax_code: null,
     archived: false,
     notes: null,
     created_at: `${thisWeek}T09:00:00Z`,
@@ -54,6 +55,13 @@ const agencies: Tables<'agencies'>[] = [
     pay_cycle: 'weekly',
     pay_week_start_day: 1,
     pay_delay_days: 5,
+    // The second job, so BR, as it would be on the real payslip. Without it
+    // the take-home gives the allowance to both agencies and the Week screen
+    // says so. ?second=none shows that warning.
+    tax_code:
+      new URLSearchParams(location.search).get('second') === 'none'
+        ? null
+        : (new URLSearchParams(location.search).get('second') ?? 'BR'),
     archived: false,
     notes: null,
     created_at: `${thisWeek}T09:00:00Z`,

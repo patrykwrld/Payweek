@@ -1,6 +1,8 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import type { Tables } from "../lib/database.types";
 import { DAY_NAMES } from "../lib/days";
+import { normaliseTaxCode, taxCodeProblem } from "../lib/tax";
 import {
   clampPoundsInput,
   parsePoundsToPence,
@@ -28,6 +30,7 @@ export interface AgencyFormValues {
   pay_week_start_day: number;
   pay_delay_days: number;
   notes: string | null;
+  tax_code: string | null;
 }
 
 interface Props {
@@ -100,6 +103,18 @@ export function AgencyFormFields({
     String(initial?.pay_delay_days ?? 4)
   );
   const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [taxCode, setTaxCode] = useState(initial?.tax_code ?? "");
+
+  // The "set that agency's code" links land here with #tax. The field lives
+  // in the folded section, so open it and put the cursor in it.
+  const { hash } = useLocation();
+  const [payOpen, setPayOpen] = useState(hash === "#tax");
+  useEffect(() => {
+    if (hash !== "#tax") return;
+    const field = document.getElementById("agency-tax-code");
+    field?.scrollIntoView({ block: "center" });
+    field?.focus({ preventScroll: true });
+  }, [hash]);
   const [validation, setValidation] = useState<string | null>(null);
 
   // The two rates almost everyone has sit right here beside the normal one,
@@ -140,6 +155,12 @@ export function AgencyFormFields({
       return;
     }
 
+    const typedCode = normaliseTaxCode(taxCode);
+    if (typedCode !== "" && taxCodeProblem(typedCode) !== null) {
+      setValidation(taxCodeProblem(typedCode));
+      return;
+    }
+
     const plan: RatePlan = { night: null, weekend: null };
 
     if (night) {
@@ -168,6 +189,7 @@ export function AgencyFormFields({
         pay_week_start_day: Number(weekStartDay),
         pay_delay_days: delay,
         notes: notes.trim() === "" ? null : notes.trim(),
+        tax_code: typedCode === "" ? null : typedCode,
       },
       plan
     );
@@ -268,11 +290,15 @@ export function AgencyFormFields({
         </RateToggle>
       </section>
 
-      <details className="rounded-xl border border-edge bg-surface p-4">
+      <details
+        open={payOpen}
+        onToggle={(e) => setPayOpen(e.currentTarget.open)}
+        className="rounded-xl border border-edge bg-surface p-4"
+      >
         <summary className="cursor-pointer text-sm font-semibold">
-          When you get paid
+          Pay day and tax
           <span className="ml-2 font-normal text-muted">
-            — only affects the Payday screen
+            — only affects Payday and take-home
           </span>
         </summary>
         <div className="mt-4 space-y-4">
@@ -317,6 +343,25 @@ export function AgencyFormFields({
             <p className="mt-1 text-xs text-muted">
               Week ends Sunday and you&rsquo;re paid the following Friday?
               That&rsquo;s 5.
+            </p>
+          </div>
+          <div>
+            <Field label="Tax code on this agency's payslips">
+              <input
+                id="agency-tax-code"
+                value={taxCode}
+                onChange={(e) => setTaxCode(e.target.value.toUpperCase())}
+                className={inputCls}
+                placeholder="Same as Setup"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+              />
+            </Field>
+            <p className="mt-1 text-xs text-muted">
+              Leave blank if this is your only or main job. A second
+              agency&rsquo;s payslip usually says BR &mdash; the allowance only
+              counts once.
             </p>
           </div>
           <Field label="Notes">

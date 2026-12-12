@@ -325,3 +325,49 @@ export function deductionRatePercent(t: TakeHome): number {
     ((t.taxPence + t.niPence + t.studentLoanPence + t.pensionPence) / t.grossPence) * 100
   )
 }
+
+/** One employer's pay for the period and the code on that employer's payslip. */
+export interface EmployerPay {
+  grossPence: number
+  code: ParsedTaxCode
+}
+
+/**
+ * Take-home across several agencies in the same period.
+ *
+ * Every agency is a separate employer with its own payroll, so each one
+ * applies its own NI primary threshold, its own student-loan threshold, its
+ * own auto-enrolment band and the tax code it was given. Pooling the pay and
+ * working it out once is what payroll never does: it charges NI on the
+ * combined figure with one threshold (too much NI for a two-agency week), and
+ * NI is the figure this app promises is exact. So each employer is worked out
+ * on its own pay and the results are added up.
+ */
+export function estimateAcrossEmployers(
+  parts: readonly EmployerPay[],
+  cycle: PayCycle,
+  extras: Extras = {},
+): TakeHome {
+  const paid = parts.filter((p) => p.grossPence > 0)
+  if (paid.length === 0) {
+    return estimateTakeHome(0, parts[0]!.code, cycle, extras)
+  }
+  if (paid.length === 1) {
+    return estimateTakeHome(paid[0]!.grossPence, paid[0]!.code, cycle, extras)
+  }
+  const each = paid.map((p) => estimateTakeHome(p.grossPence, p.code, cycle, extras))
+  const total = (key: 'grossPence' | 'taxPence' | 'niPence' | 'studentLoanPence' | 'pensionPence' | 'netPence' | 'freePayPence') =>
+    each.reduce((acc, t) => acc + t[key], 0)
+  return {
+    grossPence: total('grossPence'),
+    taxPence: total('taxPence'),
+    niPence: total('niPence'),
+    studentLoanPence: total('studentLoanPence'),
+    pensionPence: total('pensionPence'),
+    netPence: total('netPence'),
+    region: each[0]!.region,
+    cycle,
+    bands: each.flatMap((t) => t.bands),
+    freePayPence: total('freePayPence'),
+  }
+}

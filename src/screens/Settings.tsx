@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { Capacitor } from '@capacitor/core'
 import { Browser } from '@capacitor/browser'
 import { DEFAULT_TAX_CODE, normaliseTaxCode, taxCodeProblem } from '../lib/tax'
@@ -350,6 +350,18 @@ function SettingsInner({ profile }: { profile: Tables<'profiles'> | null }) {
   const online = useIsOnline()
   const queued = useQueuedWriteCount()
 
+  // "Add your tax code" on the Week and Payday screens lands here. The field
+  // sits under the agencies list, a scroll or two down on a phone, and
+  // arriving at the top of a long form reads as having been sent to the
+  // wrong place.
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash !== '#tax') return
+    const field = document.getElementById('tax-code')
+    field?.scrollIntoView({ block: 'center' })
+    field?.focus({ preventScroll: true })
+  }, [hash])
+
   function save(event: FormEvent) {
     event.preventDefault()
     setValidation(null)
@@ -543,6 +555,7 @@ function SettingsInner({ profile }: { profile: Tables<'profiles'> | null }) {
             blank is how you say "just show me the gross". */}
         <Field label="Tax code (optional)">
           <input
+            id="tax-code"
             value={taxCode}
             onChange={(e) => setTaxCode(e.target.value.toUpperCase())}
             className={inputCls}
@@ -557,6 +570,13 @@ function SettingsInner({ profile }: { profile: Tables<'profiles'> | null }) {
           It&rsquo;s on your payslip, usually near your NI number. With it,
           Payweek estimates what you&rsquo;ll be left with after tax and
           National Insurance. Leave it blank to see gross pay only.
+          {activeAgencies.length > 1 && (
+            <>
+              {' '}Put your main job&rsquo;s code here. Each agency runs its own
+              payroll, so a second one&rsquo;s payslip usually says BR &mdash;
+              add that on the agency itself.
+            </>
+          )}
         </p>
 
         {taxCode.trim() !== '' && (

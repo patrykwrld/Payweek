@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  estimateAcrossEmployers,
   estimateTakeHome,
   incomeTaxForPeriod,
   nationalInsuranceForPeriod,
@@ -312,5 +313,65 @@ describe('estimateTakeHome with the other deductions', () => {
         expect(t.netPence, `${plan} on ${gross}`).toBeGreaterThanOrEqual(0)
       }
     }
+  })
+})
+
+describe('estimateAcrossEmployers', () => {
+  it('gives each agency its own NI threshold rather than pooling the pay', () => {
+    // £200 at each of two agencies: under the £242 threshold at both, so no
+    // NI at all on either payslip. Pooled, £400 against one threshold would
+    // have charged £12.64 that nobody actually pays.
+    const t = estimateAcrossEmployers(
+      [
+        { grossPence: 20_000, code: code('1257L') },
+        { grossPence: 20_000, code: code('BR') },
+      ],
+      'weekly',
+    )
+    expect(t.niPence).toBe(0)
+    expect(estimateTakeHome(40_000, code('1257L'), 'weekly').niPence).toBe(1_264)
+  })
+
+  it('charges a second job on BR at 20% while the main job uses the allowance', () => {
+    const t = estimateAcrossEmployers(
+      [
+        { grossPence: 20_000, code: code('1257L') },
+        { grossPence: 20_000, code: code('BR') },
+      ],
+      'weekly',
+    )
+    expect(t.taxPence).toBe(4_000)
+    expect(t.grossPence).toBe(40_000)
+    expect(t.netPence).toBe(36_000)
+  })
+
+  it('is exactly the single-employer estimate when there is one agency', () => {
+    const one = estimateAcrossEmployers([{ grossPence: 62_208, code: code('1257L') }], 'weekly')
+    expect(one).toEqual(estimateTakeHome(62_208, code('1257L'), 'weekly'))
+  })
+
+  it('ignores an agency with nothing this week', () => {
+    const t = estimateAcrossEmployers(
+      [
+        { grossPence: 50_000, code: code('1257L') },
+        { grossPence: 0, code: code('BR') },
+      ],
+      'weekly',
+    )
+    expect(t).toEqual(estimateTakeHome(50_000, code('1257L'), 'weekly'))
+  })
+
+  it('adds up so the parts always reconcile to the net', () => {
+    const t = estimateAcrossEmployers(
+      [
+        { grossPence: 61_000, code: code('1257L') },
+        { grossPence: 33_500, code: code('BR') },
+      ],
+      'weekly',
+      { studentLoanPlan: 'plan2', pension: { percent: 5, basis: 'qualifying', relief: 'before_tax' } },
+    )
+    expect(t.grossPence - t.taxPence - t.niPence - t.studentLoanPence - t.pensionPence).toBe(
+      t.netPence,
+    )
   })
 })

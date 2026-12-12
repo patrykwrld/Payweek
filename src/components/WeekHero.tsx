@@ -3,7 +3,7 @@ import { format, parseISO } from 'date-fns'
 import { formatMinutes, formatPence } from '../lib/money'
 import { useCountUp } from '../lib/useCountUp'
 import { Link } from 'react-router-dom'
-import type { TakeHomeSetup } from '../lib/tax'
+import type { AgencyTakeHome, Extras } from '../lib/tax'
 import { ShareWeek } from './ShareWeek'
 import { TakeHome } from './TakeHome'
 import type { WeekPulse } from '../lib/weekPulse'
@@ -27,8 +27,8 @@ export function WeekHero({
   offerTakeHome = false,
 }: {
   pulse: WeekPulse
-  /** Saved tax settings, when there are any. */
-  takeHome?: TakeHomeSetup | null
+  /** This week's pay split by agency with each one's code, when there is a code. */
+  takeHome?: (AgencyTakeHome & { extras: Extras }) | null
   /** No tax code yet — say the estimate exists rather than hiding it. */
   offerTakeHome?: boolean
 }) {
@@ -189,19 +189,24 @@ export function WeekHero({
 
           The week's pay across every agency against one tax code: right for
           one employer, a guide for two, and the breakdown says estimate. */}
-      {takeHome && pulse.grossPence > 0 && (
+      {takeHome && takeHome.parts.length > 0 && (
         <div className="relative mt-3 border-t border-edge pt-1.5">
           <TakeHome
-            grossPence={pulse.grossPence}
-            code={takeHome.code}
+            parts={takeHome.parts}
             cycle="weekly"
             extras={takeHome.extras}
+            fixHref={
+              takeHome.fixAgencyId ? `/agencies/${takeHome.fixAgencyId}#tax` : undefined
+            }
           />
         </div>
       )}
-      {!takeHome && offerTakeHome && pulse.grossPence > 0 && (
+      {/* Shown before the first shift too. Gated on pay this week, it was
+          invisible on a Monday morning and to everybody who had just
+          installed — exactly when someone is deciding what the app can do. */}
+      {!takeHome && offerTakeHome && (
         <Link
-          to="/settings"
+          to="/settings#tax"
           className="press relative mt-3 flex min-h-[24px] items-center justify-between gap-2 border-t border-edge pt-3 text-[12.5px] text-muted"
         >
           <span>

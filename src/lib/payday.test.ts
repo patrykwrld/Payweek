@@ -16,6 +16,7 @@ const agencyA: Tables<'agencies'> = {
   pay_cycle: 'weekly',
   pay_week_start_day: 1, // Monday
   pay_delay_days: 4,
+  tax_code: null,
   notes: null,
   archived: false,
   created_at: '',

@@ -27,6 +27,13 @@ export interface WeekPulse {
   daysToPayday: number | null
   /** What each day of the pay week earned, index 0 being the week's start. */
   perDay: readonly DayEarnings[]
+  /**
+   * This week's gross split by agency, largest first, agencies with nothing
+   * left out. Each agency is its own employer for tax and NI, so the
+   * take-home estimate has to be worked out per agency rather than on the
+   * total.
+   */
+  byAgency: readonly { agencyId: string; grossPence: number }[]
 }
 
 export interface DayEarnings {
@@ -95,6 +102,7 @@ export function weekPulse(
   let leadWeekStart: string | null = null
   let leadGross = -1
   let payday: string | null = null
+  const byAgency: { agencyId: string; grossPence: number }[] = []
 
   // Archived agencies count. Archiving takes an agency out of the list you
   // can add a shift to — it does not unhappen the work already logged
@@ -110,6 +118,7 @@ export function weekPulse(
     grossPence += now.grossPence
     paidMinutes += now.paidMinutes
     shiftCount += now.shiftCount
+    if (now.grossPence > 0) byAgency.push({ agencyId: agency.id, grossPence: now.grossPence })
 
     const before = sum(entriesFor(priced, agency.id, lastWeek))
     if (before.shiftCount > 0) {
@@ -147,8 +156,11 @@ export function weekPulse(
     return { date, pence, isToday: date === today, isFuture: date > today }
   })
 
+  byAgency.sort((a, b) => b.grossPence - a.grossPence)
+
   return {
     grossPence,
+    byAgency,
     paidMinutes,
     shiftCount,
     previousGrossPence: sawPrevious ? previous : null,

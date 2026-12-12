@@ -16,6 +16,7 @@ const agency = (id: string): Tables<'agencies'> => ({
   pay_cycle: 'weekly',
   pay_week_start_day: 1,
   pay_delay_days: 5,
+  tax_code: null,
   archived: false,
   notes: null,
   created_at: '2026-01-01T00:00:00Z',

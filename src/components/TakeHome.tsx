@@ -1,11 +1,13 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { formatPence } from '../lib/money'
 import {
-  estimateTakeHome,
+  allowanceCountedTwice,
+  estimateAcrossEmployers,
+  type EmployerPay,
   STUDENT_LOAN_LABEL,
   type Extras,
   type PayCycle,
-  type ParsedTaxCode,
   type StudentLoanPlan,
   type TakeHome as Estimate,
 } from '../lib/tax'
@@ -70,33 +72,57 @@ function slices(t: Estimate, extras: Extras | undefined): Slice[] {
 }
 
 export function TakeHome({
-  grossPence,
-  code,
+  parts,
   cycle,
   extras,
+  fixHref,
 }: {
-  grossPence: number
-  code: ParsedTaxCode
+  /**
+   * One entry per agency (employer) and the code on its payslip. Each is
+   * worked out on its own and added up — see estimateAcrossEmployers.
+   */
+  parts: readonly EmployerPay[]
   cycle: PayCycle
   extras?: Extras
+  /** Where to set the second agency's code when the allowance is doubled. */
+  fixHref?: string
 }) {
   const [open, setOpen] = useState(false)
-  if (grossPence <= 0) return null
+  const paid = parts.filter((p) => p.grossPence > 0)
+  if (paid.length === 0) return null
 
-  const t = estimateTakeHome(grossPence, code, cycle, extras ?? {})
+  const t = estimateAcrossEmployers(paid, cycle, extras ?? {})
   const taken = t.taxPence + t.niPence + t.studentLoanPence + t.pensionPence
+  const doubled = allowanceCountedTwice(paid.map((p) => p.code))
+
+  // Said under the figure, not tucked in the breakdown: it moves the number
+  // by a fifth of the smaller agency's pay, and one field fixes it.
+  const doubledNote = doubled && (
+    <p className="mt-1.5 text-[11.5px] leading-snug text-warn">
+      Your allowance is counted at {paid.length} agencies, so the tax reads low. A second
+      job&rsquo;s payslip usually says BR{fixHref ? ' — ' : '.'}
+      {fixHref && (
+        <Link to={fixHref} className="font-semibold underline underline-offset-2">
+          set that agency&rsquo;s code
+        </Link>
+      )}
+    </p>
+  )
 
   // Nothing taken is worth one plain line rather than a bar that is all one
   // colour and a legend with a single entry in it.
   if (taken === 0) {
     return (
-      <p className="mt-1.5 font-mono text-[12.5px] text-faint">
-        under the tax and NI thresholds — all yours
-      </p>
+      <>
+        <p className="mt-1.5 font-mono text-[12.5px] text-faint">
+          under the tax and NI thresholds — all yours
+        </p>
+        {doubledNote}
+      </>
     )
   }
 
-  const parts = slices(t, extras)
+  const legend = slices(t, extras)
 
   return (
     <div className="mt-2">
@@ -122,7 +148,7 @@ export function TakeHome({
         aria-hidden
         className="mt-1 flex h-[7px] gap-[2px] overflow-hidden rounded-full"
       >
-        {parts.map((p) => (
+        {legend.map((p) => (
           <span
             key={p.label}
             className={`${p.className} min-w-[3px] rounded-full`}
@@ -130,10 +156,11 @@ export function TakeHome({
           />
         ))}
       </div>
+      {doubledNote}
 
       {open && (
         <dl className="mt-2.5 space-y-1.5">
-          {parts.map((p) => (
+          {legend.map((p) => (
             <div key={p.label} className="flex items-baseline gap-2.5">
               <span
                 aria-hidden
@@ -150,10 +177,13 @@ export function TakeHome({
           ))}
 
           <p className="!mt-2.5 border-t border-edge pt-2 text-[11px] leading-snug text-faint">
-            {exactness(t)} The tax is an estimate on your code
+            {paid.length > 1 &&
+              `Worked out agency by agency, as each runs its own payroll. `}
+            {exactness(t)} The tax is an estimate on{' '}
+            {paid.length > 1 ? 'each agency\u2019s code' : 'your code'}
             {t.region === 'scotland' ? ' at Scottish rates' : ''} — it can&rsquo;t know
-            about other jobs or what you&rsquo;ve paid earlier this year. Check it
-            against your payslip.
+            what you&rsquo;ve paid earlier this year or about work outside Payweek.
+            Check it against your payslip.
           </p>
         </dl>
       )}

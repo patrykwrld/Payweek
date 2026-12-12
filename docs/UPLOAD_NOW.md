@@ -1,5 +1,8 @@
 # Upload to Play — the whole sitting, in PowerShell
 
+> **Shipping 1.4.0 (6) to production?** Start at `docs/RELEASE_1.4.0.md`.
+> It uses Parts 0–3 below for the build and replaces Parts 4–6.
+
 Everything needed for one session at the Windows machine, top to bottom.
 Nothing here needs a decision made on the spot.
 

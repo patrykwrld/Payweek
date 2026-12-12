@@ -15,6 +15,7 @@ function agency(over: Partial<Tables<'agencies'>> = {}): Tables<'agencies'> {
     pay_cycle: 'weekly',
     pay_week_start_day: 1,
     pay_delay_days: 5,
+    tax_code: null,
     notes: null,
     archived: false,
     created_at: '',
@@ -104,6 +105,24 @@ describe('weekPulse', () => {
     const pulse = weekPulse([shift('t', WEDNESDAY)], [agency()], [], WEDNESDAY)
     expect(pulse.paydayDate).toBe('2026-08-07')
     expect(pulse.daysToPayday).toBe(9)
+  })
+
+  it('splits the week by agency, largest first, leaving out agencies with nothing', () => {
+    const pulse = weekPulse(
+      [
+        shift('t', WEDNESDAY),
+        shift('t2', MONDAY, { agency_id: 'a2' }),
+        shift('t3', WEDNESDAY, { agency_id: 'a2' }),
+      ],
+      [agency(), agency({ id: 'a2', name: 'Other' }), agency({ id: 'a3', name: 'Idle' })],
+      [],
+      WEDNESDAY,
+    )
+    expect(pulse.byAgency).toEqual([
+      { agencyId: 'a2', grossPence: 16_000 },
+      { agencyId: 'a1', grossPence: 8_000 },
+    ])
+    expect(pulse.byAgency.reduce((a, r) => a + r.grossPence, 0)).toBe(pulse.grossPence)
   })
 
   it('picks the nearest payday when agencies pay on different days', () => {

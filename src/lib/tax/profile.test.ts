@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Tables } from '../database.types'
-import { takeHomeSetup } from './profile'
+import { agencyTakeHome, allowanceCountedTwice, codeForAgency, takeHomeSetup } from './profile'
+import { parseTaxCode } from './taxCode'
 
 const profile = (over: Partial<Tables<'profiles'>> = {}): Tables<'profiles'> =>
   ({
@@ -66,5 +67,75 @@ describe('takeHomeSetup', () => {
 
   it('treats a zero pension as no pension', () => {
     expect(takeHomeSetup(profile({ pension_percent: 0 }))?.extras.pension).toBeNull()
+  })
+})
+
+describe('codeForAgency', () => {
+  const setup = takeHomeSetup(profile())!
+
+  it('uses the profile code when the agency has none', () => {
+    expect(codeForAgency(setup, { tax_code: null }).normalised).toBe('1257L')
+  })
+
+  it("uses the agency's own code when it has one", () => {
+    expect(codeForAgency(setup, { tax_code: 'BR' }).kind).toBe('flat')
+  })
+
+  it('falls back rather than failing on a code it cannot read', () => {
+    expect(codeForAgency(setup, { tax_code: 'ZZZZ' }).normalised).toBe('1257L')
+  })
+})
+
+describe('allowanceCountedTwice', () => {
+  const c = (x: string) => parseTaxCode(x)!
+  it('is true when two employers both get the allowance', () => {
+    expect(allowanceCountedTwice([c('1257L'), c('1257L')])).toBe(true)
+  })
+  it('is false once the second is on BR, D0 or 0T', () => {
+    expect(allowanceCountedTwice([c('1257L'), c('BR')])).toBe(false)
+    expect(allowanceCountedTwice([c('1257L'), c('D0')])).toBe(false)
+    expect(allowanceCountedTwice([c('1257L'), c('0T')])).toBe(false)
+  })
+  it('is false for one employer', () => {
+    expect(allowanceCountedTwice([c('1257L')])).toBe(false)
+  })
+})
+
+describe('agencyTakeHome', () => {
+  const setup = takeHomeSetup(profile())!
+  const agencies = [
+    { id: 'big', tax_code: null },
+    { id: 'small', tax_code: null },
+  ]
+
+  it('points the fix at the smaller earner when both have the allowance', () => {
+    const r = agencyTakeHome(
+      setup,
+      [
+        { agencyId: 'big', grossPence: 60_000 },
+        { agencyId: 'small', grossPence: 15_000 },
+      ],
+      agencies,
+    )
+    expect(r.parts).toHaveLength(2)
+    expect(r.fixAgencyId).toBe('small')
+  })
+
+  it('has nothing to fix once the second agency has its own code', () => {
+    const r = agencyTakeHome(
+      setup,
+      [
+        { agencyId: 'big', grossPence: 60_000 },
+        { agencyId: 'small', grossPence: 15_000 },
+      ],
+      [agencies[0]!, { id: 'small', tax_code: 'BR' }],
+    )
+    expect(r.fixAgencyId).toBeNull()
+    expect(r.parts[1]!.code.kind).toBe('flat')
+  })
+
+  it('has nothing to fix with one agency', () => {
+    const r = agencyTakeHome(setup, [{ agencyId: 'big', grossPence: 60_000 }], agencies)
+    expect(r.fixAgencyId).toBeNull()
   })
 })

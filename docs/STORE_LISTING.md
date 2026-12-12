@@ -48,6 +48,7 @@ BUILT FOR THE CAR PARK
 • Big, legible numbers you can read one-handed
 • Holiday accrual shown as its own line, so you know what is building up
 • See your take-home after tax, NI, student loan and pension (optional)
+• Two agencies? Each gets its own tax code, worked out the way payroll does
 • Share your week as a picture
 • Export everything to a spreadsheet whenever you want
 

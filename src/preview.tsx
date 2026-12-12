@@ -94,6 +94,7 @@ const TODAY = '2026-03-07'
 
 const pulse: WeekPulse = {
   grossPence: money.reduce((a, b) => a + b, 0),
+  byAgency: [{ agencyId: 'a1', grossPence: money.reduce((a, b) => a + b, 0) }],
   paidMinutes: 42 * 60 + 15,
   shiftCount: 5,
   previousGrossPence: 53000,

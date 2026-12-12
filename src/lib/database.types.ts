@@ -25,6 +25,7 @@ export type Database = {
           pay_cycle: string
           pay_delay_days: number
           pay_week_start_day: number
+          tax_code: string | null
           user_id: string
         }
         Insert: {
@@ -37,6 +38,7 @@ export type Database = {
           pay_cycle?: string
           pay_delay_days?: number
           pay_week_start_day?: number
+          tax_code?: string | null
           user_id?: string
         }
         Update: {
@@ -49,6 +51,7 @@ export type Database = {
           pay_cycle?: string
           pay_delay_days?: number
           pay_week_start_day?: number
+          tax_code?: string | null
           user_id?: string
         }
         Relationships: []
