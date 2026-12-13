@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isFirstRun, loggableAgencies } from './agencyChoices'
+import { isFirstRun, loggableAgencies, quickLogAgencyId } from './agencyChoices'
 
 const a = (id: string, archived = false) => ({ id, archived })
 
@@ -37,5 +37,35 @@ describe('isFirstRun', () => {
   // they had none.
   it('is false when every agency is merely archived', () => {
     expect(isFirstRun([a('x', true)])).toBe(false)
+  })
+})
+
+describe('quickLogAgencyId', () => {
+  const ag = (id: string, archived: boolean, created_at: string) => ({ id, archived, created_at })
+
+  it("keeps the last shift's agency while it is active", () => {
+    const list = [ag('old', false, '2026-08-03'), ag('new', false, '2026-12-12')]
+    expect(quickLogAgencyId('old', list)).toBe('old')
+  })
+
+  // The real case: "Simple" archived and set up again at a new rate. Clock in
+  // and Repeat kept filing shifts under the archived one.
+  it('moves to the replacement when the last agency has been archived', () => {
+    const list = [ag('old', true, '2026-08-03'), ag('new', false, '2026-12-12')]
+    expect(quickLogAgencyId('old', list)).toBe('new')
+  })
+
+  it('picks the newest active agency when there are several', () => {
+    const list = [
+      ag('old', true, '2026-08-03'),
+      ag('a', false, '2026-09-01'),
+      ag('b', false, '2026-12-01'),
+    ]
+    expect(quickLogAgencyId('old', list)).toBe('b')
+  })
+
+  it('stays put when everything is archived', () => {
+    const list = [ag('old', true, '2026-08-03'), ag('older', true, '2026-01-01')]
+    expect(quickLogAgencyId('old', list)).toBe('old')
   })
 })

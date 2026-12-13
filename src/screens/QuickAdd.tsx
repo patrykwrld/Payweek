@@ -6,7 +6,7 @@ import { FirstRun } from './FirstRun'
 import { WeekHero } from '../components/WeekHero'
 import { Sheet, SheetHeader } from '../components/ui'
 import { LoadFailed, ScreenSkeleton } from '../components/states'
-import { isFirstRun, loggableAgencies } from '../lib/agencyChoices'
+import { isFirstRun, loggableAgencies, quickLogAgencyId } from '../lib/agencyChoices'
 import { useIsOnline } from '../lib/offline'
 import { useAppData } from '../lib/useAppData'
 import { formatMinutes, formatPence } from '../lib/money'
@@ -112,6 +112,9 @@ export function QuickAdd() {
 
   const last = shifts[0]
   const lastPriced = last ? priced.get(last.id) : undefined
+  // Where a one-tap shift goes: the last shift's agency, unless it has been
+  // archived since, in which case its replacement.
+  const quickAgencyId = last ? quickLogAgencyId(last.agency_id, agencies) : null
 
   /** Price a row that hasn't been saved yet, so the toast can name the money. */
   function grossOf(row: Tables<'shifts'>): number {
@@ -163,7 +166,7 @@ export function QuickAdd() {
     localStorage.removeItem(CLOCK_KEY)
     setClockedInAt(null)
     log({
-      agency_id: last.agency_id,
+      agency_id: quickAgencyId ?? last.agency_id,
       date: format(start, 'yyyy-MM-dd'),
       start_time: format(start, 'HH:mm'),
       end_time: format(end, 'HH:mm'),
@@ -260,7 +263,7 @@ export function QuickAdd() {
             const end = rest.end_time.slice(0, 5)
             const lastNight = looksLikeYesterday(today, start, end, today, nowTime())
             const date = lastNight ? previousDay(today) : today
-            log({ ...rest, date })
+            log({ ...rest, agency_id: quickAgencyId ?? rest.agency_id, date })
             if (lastNight) {
               // Said out loud, because a date chosen for somebody is only
               // acceptable if they can see which one it was.
@@ -369,7 +372,7 @@ export function QuickAdd() {
           initial={
             last
               ? {
-                  agency_id: last.agency_id,
+                  agency_id: quickAgencyId ?? last.agency_id,
                   start_time: last.start_time,
                   end_time: last.end_time,
                   break_minutes: last.break_minutes,
