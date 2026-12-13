@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase'
 import { looksLikeEmail, normaliseUsername } from '../lib/credentials'
 import { checkPwned, pwnedMessage } from '../lib/pwnedPassword'
 import { authRedirectUrl } from './redirects'
+import { rememberSignedUpUsername } from '../lib/linkArrival'
 import {
   clearResetRequest,
   clearSignedUp,
@@ -101,6 +102,7 @@ export async function signUpWithPassword(input: {
   // what turns landing in the app into a welcome rather than a silent drop
   // onto the Week screen.
   markSignedUp()
+  rememberSignedUpUsername(username)
 
   // No session means the project requires the address to be confirmed — which
   // is the intended setup: the emailed link is what finishes signing up.

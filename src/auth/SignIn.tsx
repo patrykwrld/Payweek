@@ -10,6 +10,7 @@ import {
 import { keepSignedIn, setKeepSignedIn } from '../lib/authStorage'
 import { passwordProblem, usernameProblem } from '../lib/credentials'
 import { BreachedPassword } from '../components/BreachedPassword'
+import { arrivalMessage, linkArrival, signedUpUsername } from '../lib/linkArrival'
 import {
   isUsernameFree,
   resendConfirmation,
@@ -137,8 +138,11 @@ export function SignIn() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Arrived from an email link but not signed in: say what the link did, and
+  // fill in the username they registered with, if it was on this device.
+  const [arrival] = useState(() => linkArrival())
   // Sign in
-  const [identifier, setIdentifier] = useState('')
+  const [identifier, setIdentifier] = useState(() => (arrival ? signedUpUsername() : ''))
   const [password, setPassword] = useState('')
 
   // Create account
@@ -414,6 +418,14 @@ export function SignIn() {
       ) : mode === 'signIn' ? (
         /* ------------------------------------------------------- sign in */
         <form onSubmit={doSignIn} className="space-y-4">
+          {arrival && (
+            <p
+              role="status"
+              className="rounded-lg border border-accent/40 bg-accent/10 px-4 py-3 text-sm leading-snug text-ink"
+            >
+              {arrivalMessage(arrival)}
+            </p>
+          )}
           <Labelled label="Username or email">
             <input
               value={identifier}

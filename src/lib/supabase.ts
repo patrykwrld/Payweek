@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { authStorage } from './authStorage'
+import { captureLinkArrival } from './linkArrival'
 import type { Database } from './database.types'
 
 const url = import.meta.env.VITE_SUPABASE_URL
@@ -10,6 +11,9 @@ if (!url || !anonKey) {
     'Missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY. Copy .env.example to .env and fill in your Supabase project values.',
   )
 }
+
+// Before the client exists: supabase-js reads and clears the URL as it starts.
+captureLinkArrival()
 
 export const supabase = createClient<Database>(url, anonKey, {
   auth: {

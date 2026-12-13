@@ -80,8 +80,10 @@ function DeleteAccount({
       return
     }
     // The account is gone; signing out drops the dead session and clears the
-    // cached copy on this device.
-    await supabase.auth.signOut()
+    // cached copy on this device. Local only: the server has already deleted
+    // the user and every session with it, and asking it to sign out a user
+    // that no longer exists comes back 403.
+    await supabase.auth.signOut({ scope: 'local' })
   }
 
   return (
