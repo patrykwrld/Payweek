@@ -27,8 +27,11 @@ android {
         // 5 is 4 plus the take-home estimate.
         // 6 is the first build meant for the public production track: the
         // take-home worked out per agency, each with its own tax code.
-        versionCode 6
-        versionName "1.4.0"
+        // 7 is 6 plus the first-ten-minutes work (sign-up first, first shift
+        // straight after setup, message your agency when a payslip is short).
+        // Safe whether or not 6 was ever uploaded: codes only have to rise.
+        versionCode 7
+        versionName "1.5.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
