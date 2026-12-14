@@ -11,6 +11,7 @@ import {
 } from '../components/ui'
 import { LoadFailed, ScreenSkeleton } from '../components/states'
 import { AskAgency } from '../components/AskAgency'
+import { Odometer } from '../components/Odometer'
 import { useIsOnline } from '../lib/offline'
 import {
   clampPoundsInput,
@@ -170,21 +171,48 @@ export function PayslipCheck() {
 
         {week && verdict && (
           <Card>
-            {verdict.status === 'match' ? (
-              <p className="font-semibold text-positive">
-                That matches — {formatPence(week.grossPence)}, just as expected ✓
+            {/* What this is, small; what happened, large; why, in a
+                sentence. The difference rolls from £0.00 the first time it
+                appears and from its last value after that, so a corrected
+                keystroke reads as the figure moving, not a new one. */}
+            <div
+              className={
+                verdict.status === 'match'
+                  ? 'text-positive'
+                  : verdict.status === 'short'
+                    ? 'text-negative'
+                    : 'text-accent'
+              }
+            >
+              <p className="text-[13px] font-semibold">
+                {verdict.status === 'match'
+                  ? 'Nothing missing'
+                  : verdict.status === 'short'
+                    ? 'You\u2019re short by'
+                    : 'Paid over by'}
               </p>
-            ) : verdict.status === 'short' ? (
-              <p className="font-semibold text-negative">
-                You&rsquo;re {formatPence(verdict.diffPence)} short. Your hours
-                come to {formatPence(week.grossPence)}.
+              <p className="mt-0.5 text-[40px] leading-none font-semibold tracking-[-0.03em]">
+                <Odometer value={formatPence(verdict.diffPence)} from={formatPence(0)} />
               </p>
-            ) : (
-              <p className="font-semibold text-accent">
-                That&rsquo;s {formatPence(verdict.diffPence)} more than your hours
-                come to ({formatPence(week.grossPence)}).
-              </p>
-            )}
+            </div>
+            <p className="mt-2 text-sm text-muted">
+              {verdict.status === 'match' ? (
+                <>
+                  That matches — {formatPence(week.grossPence)}, just as
+                  expected ✓
+                </>
+              ) : verdict.status === 'short' ? (
+                <>
+                  Your hours come to {formatPence(week.grossPence)}; the
+                  payslip says {formatPence(paidPence!)}.
+                </>
+              ) : (
+                <>
+                  That&rsquo;s more than your hours come to (
+                  {formatPence(week.grossPence)}).
+                </>
+              )}
+            </p>
 
             <ul className="mt-3 space-y-2 border-t border-edge pt-3">
               {week.entries.map((entry) => (

@@ -4,6 +4,7 @@ import { format, parseISO } from 'date-fns'
 import { ShiftForm } from '../components/ShiftForm'
 import { FirstRun } from './FirstRun'
 import { WeekHero } from '../components/WeekHero'
+import { HoldButton } from '../components/HoldButton'
 import { Sheet, SheetHeader } from '../components/ui'
 import { LoadFailed, ScreenSkeleton } from '../components/states'
 import { isFirstRun, loggableAgencies, quickLogAgencyId } from '../lib/agencyChoices'
@@ -217,13 +218,15 @@ export function QuickAdd() {
               since {format(parseISO(clockedInAt), 'HH:mm')}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={clockOut}
-            className="press min-h-9 shrink-0 rounded-xl border border-positive px-3.5 text-[13px] font-semibold text-positive"
+          <HoldButton
+            onConfirm={clockOut}
+            holdingLabel="Hold…"
+            ariaLabel="Clock out"
+            fillClassName="bg-positive/25"
+            className="min-h-11 shrink-0 rounded-xl border border-positive px-3.5 text-[13px] font-semibold text-positive"
           >
-            Clock out
-          </button>
+            Hold to clock out
+          </HoldButton>
         </div>
       )}
 
@@ -277,13 +280,16 @@ export function QuickAdd() {
             ? `Repeat ${formatDay(last.date).split(' ')[0] ?? 'last'}`
             : 'Repeat last'}
         </button>
-        <button
-          type="button"
-          onClick={clockedInAt === null ? clockIn : clockOut}
-          className="press flex min-h-[46px] items-center justify-center rounded-xl border border-edge px-3 text-[13.5px] font-semibold"
+        {/* Held, not tapped: a clock-in started from a pocket becomes a
+            shift nobody worked, and a stray clock-out writes one early. */}
+        <HoldButton
+          onConfirm={clockedInAt === null ? clockIn : clockOut}
+          ariaLabel={clockedInAt === null ? 'Clock in' : 'Clock out'}
+          fillClassName="bg-accent/20"
+          className="flex min-h-[46px] items-center justify-center rounded-xl border border-edge px-3 text-[13.5px] font-semibold"
         >
-          {clockedInAt === null ? 'Clock in' : 'Clock out'}
-        </button>
+          {clockedInAt === null ? 'Hold to clock in' : 'Hold to clock out'}
+        </HoldButton>
       </div>
 
       {/* The reason this screen exists at all. One week, one number, one
