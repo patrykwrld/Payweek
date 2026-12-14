@@ -86,13 +86,21 @@ their app imagery from `src/shots.tsx` against the real components — so a
 screen change shows up in the next run instead of quietly going stale. Every
 one fails loudly on a wrong size or a blank render.
 
-`scripts/release.ps1` takes a Windows checkout to a signed Android bundle;
-`docs/UPLOAD_NOW.md` is the whole sitting including the keystore.
+`scripts/release.ps1` takes a Windows checkout to a signed Android bundle
+and, with a Play service-account key set up (`docs/PLAY_API_SETUP.md`),
+uploads it and starts the Production release through
+`scripts/play-upload.mjs`. Each release needs a bumped `versionCode` and
+its notes in `android/play/release-notes/<versionCode>.en-GB.txt`; `npm test`
+fails if that file is missing or over 500 characters. `docs/UPLOAD_NOW.md`
+is the whole sitting including the keystore.
 
 ## Never
 
 - Commit `.env`, `android/keystore.properties`, or any `.jks`. All gitignored.
   **This repository is public.**
+- Commit, paste or put in the repo the Play service-account key
+  (`play-service-account.json`). It lives in `%USERPROFILE%\.payweek\`, and
+  `play-upload.mjs` refuses one inside the checkout.
 - Email, paste or commit the upload keystore. Losing it means `app.payweek`
   can never be updated again; leaking it means somebody else can update it.
 - Claim Payweek *is* legal or financial advice, or that its take-home figure

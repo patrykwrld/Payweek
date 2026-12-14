@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  Everything between a fresh checkout and a signed bundle ready to upload.
+  Everything between a fresh checkout and a release with Google for review.
 
 .DESCRIPTION
   Written to be run unattended — from a phone, over a remote session, by
@@ -8,8 +8,16 @@
   passes loudly or stops the script; nothing continues after a failure, and
   the summary at the end says exactly what to do next.
 
-  It deliberately stops short of uploading to Play. See docs/UPLOAD_NOW.md
-  Part 4 for why, and for the four clicks that finish the job.
+  It then uploads the bundle to Play through the API and starts the release
+  (scripts/play-upload.mjs), once a Play service-account key is set up -
+  docs/PLAY_API_SETUP.md, once. Without the key it stops after building and
+  prints the manual steps, exactly as before.
+
+  The upload names the bundle it has just sent and checks Play read the same
+  versionCode out of it, so the trap in docs/UPLOAD_NOW.md Part 4 (a release
+  confirmed with no bundle, which takes the app off people's phones) cannot
+  happen here. Before anything goes to Production it asks you to type
+  UPLOAD, unless you pass -Yes.
 
 .PARAMETER RepoPath
   Where the checkout lives. Default C:\dev\Payweek.
@@ -20,13 +28,48 @@
 .PARAMETER SkipBackup
   Skip the keystore backup. Don't.
 
+.PARAMETER PlayKey
+  The Play API service-account key. Default
+  %USERPROFILE%\.payweek\play-service-account.json. Never inside the repo.
+
+.PARAMETER Track
+  production (default), beta, alpha or internal.
+
+.PARAMETER Rollout
+  Share of users for a staged rollout, e.g. 0.2. Default 1, everyone.
+
+.PARAMETER Yes
+  Upload without asking. For unattended runs.
+
+.PARAMETER NoUpload
+  Build and sign only, like before. The manual steps are printed at the end.
+
+.PARAMETER CheckPlay
+  Only check the Play key can see Payweek, then stop. Builds nothing.
+
+.PARAMETER ReplaceInReview
+  If something is already in review in Play Console, cancel that review and
+  send everything together. Without it the upload stops and says so.
+
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File C:\dev\Payweek\scripts\release.ps1
+
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File C:\dev\Payweek\scripts\release.ps1 -CheckPlay
 #>
 param(
   [string]$RepoPath = 'C:\dev\Payweek',
   [string]$Branch   = 'claude/payweek-app-zk4tcb',
-  [switch]$SkipBackup
+  [switch]$SkipBackup,
+  [string]$PlayKey  = (Join-Path $env:USERPROFILE '.payweek\play-service-account.json'),
+  [ValidateSet('production', 'beta', 'alpha', 'internal')]
+  [string]$Track    = 'production',
+  [ValidateRange(0.01, 1.0)]
+  [double]$Rollout  = 1.0,
+  [switch]$Yes,
+  [switch]$NoUpload,
+  [switch]$CheckPlay,
+  [switch]$ReplaceInReview
 )
 
 $ErrorActionPreference = 'Stop'
@@ -155,6 +198,27 @@ Run 'git' @('checkout', $Branch) ''
 Run 'git' @('pull', 'origin', $Branch) ''
 Ok "at $(git rev-parse --short HEAD)"
 
+# The Play key is checked now, before ten minutes of building, so a key that
+# is wrong or not yet allowed in shows up while it is cheap to stop.
+$upload = -not $NoUpload
+if ($upload -or $CheckPlay) {
+  Step 'Play API key'
+  if (-not (Test-Path $PlayKey)) {
+    if ($CheckPlay) { Die "No Play key at $PlayKey" 'docs/PLAY_API_SETUP.md sets one up.' }
+    Warn "No Play key at $PlayKey - building only. docs/PLAY_API_SETUP.md sets one up."
+    $upload = $false
+  } else {
+    Run 'node' @('scripts/play-upload.mjs', '--key', $PlayKey, '--track', $Track, '--check') `
+        'docs/PLAY_API_SETUP.md, step 3.'
+  }
+  if ($CheckPlay) {
+    Write-Host ''
+    Write-Host '  The key works. Run again without -CheckPlay to build and upload.' -ForegroundColor Green
+    Write-Host ''
+    exit 0
+  }
+}
+
 # Vite bakes these in at build time. Without the file the build SUCCEEDS and
 # produces an app that throws on launch — no warning, no failed step, and you
 # find out when a tester opens it.
@@ -216,25 +280,77 @@ $name = [regex]::Match($gradle, 'versionName\s+"([^"]+)"').Groups[1].Value
 Ok "versionName $name, versionCode $code"
 
 Set-Location $RepoPath
-Write-Host ''
-Write-Host ('=' * 64) -ForegroundColor DarkGray
-Write-Host ' Built and signed. Four things left, all in a browser:' -ForegroundColor White
-Write-Host ''
 $adb = Join-Path $sdk 'platform-tools\adb.exe'
 $adbCmd = if (Test-Path $adb) { "& `"$adb`"" } else { 'adb' }
-Write-Host "  1. Install it first:  $adbCmd install -r `"$apk`"" 
+
+# -- 6 . on a phone, then Play -------------------------------------------
+# A phone plugged in with USB debugging gets the build installed now, so the
+# look before uploading is one unlock rather than a command to copy.
+if (Test-Path $adb) {
+  $phones = & $adb devices | Select-String "`tdevice$"
+  if ($phones) {
+    Step 'Install on your phone'
+    Run $adb @('install', '-r', $apk) 'Unlock the phone and allow USB debugging, or pass -Yes to skip the look.'
+    Ok 'installed. Open Payweek on the phone and check it before going on.'
+  }
+}
+
+if ($upload) {
+  $releaseName = "$name ($code)"
+  $who = if ($Rollout -lt 1) { "$([Math]::Round($Rollout * 100))% of users" } else { 'everyone' }
+  if (-not $Yes) {
+    Write-Host ''
+    Write-Host "  About to send $releaseName to $Track, for $who." -ForegroundColor White
+    Write-Host '  Check it on a phone first:  ' -NoNewline
+    Write-Host "$adbCmd install -r `"$apk`"" -ForegroundColor Gray
+    Write-Host '  It should get past sign-in and show your real week (not 0.00).'
+    $answer = Read-Host '  Type UPLOAD to send it, anything else to stop'
+    if ($answer -cne 'UPLOAD') {
+      Write-Host ''
+      Write-Host '  Stopped. Nothing was uploaded. The bundle is still here:' -ForegroundColor Yellow
+      Write-Host "  $aab"
+      Write-Host ''
+      exit 0
+    }
+  }
+
+  Step "Upload to Play ($Track)"
+  $playArgs = @('scripts/play-upload.mjs', '--key', $PlayKey, '--aab', $aab, '--track', $Track)
+  if ($Rollout -lt 1) { $playArgs += @('--rollout', [string]$Rollout) }
+  if ($ReplaceInReview) { $playArgs += '--replace-in-review' }
+  Run 'node' $playArgs 'Nothing went out. The bundle is built; run again once the reason above is fixed.'
+
+  Write-Host ''
+  Write-Host ('=' * 64) -ForegroundColor DarkGray
+  Write-Host " $releaseName is uploaded and with Google for review." -ForegroundColor White
+  Write-Host ''
+  Write-Host '  It reaches phones on its own once approved, often within a day.'
+  Write-Host '  Play Console - Publishing overview shows where it is.'
+  Write-Host ''
+  Write-Host '  If the store text needs changing (docs/STORE_LISTING.md), that is'
+  Write-Host '  still by hand: Grow - Store presence - Main store listing.'
+  Write-Host ('=' * 64) -ForegroundColor DarkGray
+  Write-Host ''
+  exit 0
+}
+
+Write-Host ''
+Write-Host ('=' * 64) -ForegroundColor DarkGray
+Write-Host ' Built and signed, not uploaded. To finish by hand:' -ForegroundColor White
+Write-Host ''
+Write-Host "  1. Install it first:  $adbCmd install -r `"$apk`""
 Write-Host '     Check it gets past the sign-in screen. A blank app means .env.'
 Write-Host ''
-Write-Host '  2. Play Console - Closed testing - Create new release'
+Write-Host '  2. Play Console - Test and release - Production - Create new release'
 Write-Host "     Upload: $aab"
 Write-Host "     Name:   $name ($code)"
-Write-Host '     Notes:  docs/UPLOAD_NOW.md Part 4'
+Write-Host "     Notes:  android\play\release-notes\$code.en-GB.txt"
 Write-Host ''
-Write-Host '  3. Store listing - replace the 6 screenshots from assets\play\screenshots\'
-Write-Host ''
-Write-Host '  4. Review release - Start rollout to Closed testing'
+Write-Host '  3. Review release - Start rollout to Production'
 Write-Host ''
 Write-Host '     Never confirm a release with no bundle attached - it takes the' -ForegroundColor Yellow
-Write-Host '     app away from the testers you already have.' -ForegroundColor Yellow
+Write-Host '     app away from the people who already have it.' -ForegroundColor Yellow
+Write-Host ''
+Write-Host '  To have this script upload next time: docs/PLAY_API_SETUP.md'
 Write-Host ('=' * 64) -ForegroundColor DarkGray
 Write-Host ''

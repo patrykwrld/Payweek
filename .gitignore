@@ -30,3 +30,8 @@ dist-ssr
 android/keystore.properties
 *.jks
 *.keystore
+
+# Google Play API key (scripts/play-upload.mjs). Lives outside the repo;
+# these catch it if it is ever dropped in by mistake.
+*service-account*.json
+play-*-key*.json

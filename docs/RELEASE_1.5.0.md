@@ -41,7 +41,13 @@ phone and check, before uploading:
 
 ## Upload
 
-Play Console → **Test and release → Production → Create new release**.
+**Automatically:** with the Play key set up (`docs/PLAY_API_SETUP.md`, once),
+`release.ps1` does all of this. It asks you to type `UPLOAD`, then sends
+`1.5.0 (7)` to Production with the notes in
+`android/play/release-notes/7.en-GB.txt`. Nothing below is needed.
+
+**By hand**, without the key: Play Console → **Test and release →
+Production → Create new release**.
 
 1. Upload `android\app\build\outputs\bundle\release\app-release.aab`.
 2. **Release name:** `1.5.0 (7)`

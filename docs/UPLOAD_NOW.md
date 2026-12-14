@@ -2,6 +2,9 @@
 
 > **Shipping 1.5.0 (7) to production?** Start at `docs/RELEASE_1.5.0.md`.
 > It uses Parts 0–3 below for the build and replaces Parts 4–6.
+>
+> **release.ps1 can now upload by itself.** One-time setup in
+> `docs/PLAY_API_SETUP.md`; after that Part 4 below is only the fallback.
 
 Everything needed for one session at the Windows machine, top to bottom.
 Nothing here needs a decision made on the spot.
