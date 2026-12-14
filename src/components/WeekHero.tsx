@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { format, parseISO } from 'date-fns'
 import { formatMinutes, formatPence } from '../lib/money'
-import { useCountUp } from '../lib/useCountUp'
+import { Spring } from '../lib/motion'
+import { Odometer } from './Odometer'
 import { Link } from 'react-router-dom'
 import type { AgencyTakeHome, Extras } from '../lib/tax'
 import { ShareWeek } from './ShareWeek'
@@ -32,7 +33,6 @@ export function WeekHero({
   /** No tax code yet — say the estimate exists rather than hiding it. */
   offerTakeHome?: boolean
 }) {
-  const shown = useCountUp(pulse.grossPence, 620)
   const { previousGrossPence: previous, perDay } = pulse
   const delta = previous === null ? null : pulse.grossPence - previous
   const days = Math.min(Math.max(pulse.dayOfWeek, 1), 7)
@@ -40,6 +40,21 @@ export function WeekHero({
   // Tapping a bar answers "which day was that?" without leaving the screen.
   // Tapping it again clears, so it can't get stuck showing Tuesday.
   const [picked, setPicked] = useState<number | null>(null)
+  // A tapped bar answers with a small pop — the same "that one" a finger
+  // makes on paper. On the button, not the bar: the bar's own grow-in
+  // animation owns its transform.
+  const pops = useRef(new Map<number, Spring>())
+  function pop(i: number, el: HTMLElement) {
+    let s = pops.current.get(i)
+    if (!s) {
+      s = new Spring(1, 'pop', (v) => {
+        el.style.transform = `scaleY(${v.toFixed(4)})`
+      })
+      pops.current.set(i, s)
+    }
+    s.jump(1)
+    s.kick(2.4)
+  }
   const chosen = picked === null ? null : perDay[picked]
 
   const most = Math.max(...perDay.map((d) => d.pence), 1)
@@ -73,7 +88,12 @@ export function WeekHero({
         </div>
       </div>
 
-      <p className="figure-week relative mt-1.5">{formatPence(shown)}</p>
+      {/* Rolls column by column when a shift lands, like a counter in a
+          ledger turning over — and never on first paint, where every screen
+          would shimmer on arrival and the reward would become noise. */}
+      <p className="figure-week relative mt-1.5">
+        <Odometer value={formatPence(pulse.grossPence)} lineHeight={1} />
+      </p>
 
       <div className="relative mt-2.5 flex flex-wrap items-center gap-2 text-sm text-muted">
         <span className="font-mono">
@@ -120,12 +140,15 @@ export function WeekHero({
             <button
               key={day.date}
               type="button"
-              onClick={() => setPicked(picked === i ? null : i)}
+              onClick={(e) => {
+                setPicked(picked === i ? null : i)
+                pop(i, e.currentTarget)
+              }}
               aria-label={`${format(parseISO(day.date), 'EEEE d MMMM')}, ${
                 day.pence === 0 ? 'nothing logged' : formatPence(day.pence)
               }`}
               aria-pressed={picked === i}
-              className="flex h-full flex-1 flex-col justify-end p-0"
+              className="flex h-full flex-1 origin-bottom flex-col justify-end p-0"
             >
               <span
                 className={`grow-bar block w-full rounded-md ${

@@ -112,7 +112,11 @@ export function ShareWeek({ pulse }: { pulse: WeekPulse }) {
           </>
         )}
 
-        {done && <p className="mt-3 text-center text-sm text-positive">{done}</p>}
+        {done && (
+          <p key={done} className="rise mt-3 text-center text-sm text-positive">
+            {done}
+          </p>
+        )}
         {error && <p className="mt-3 text-center text-sm text-negative">{error}</p>}
       </Sheet>
     </>

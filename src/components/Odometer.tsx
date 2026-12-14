@@ -24,11 +24,15 @@ export function Odometer({
   value,
   from,
   className = '',
+  lineHeight = 1.2,
 }: {
   value: string
   from?: string
   className?: string
+  /** Height of one digit cell, in em. 1 for a display figure set solid. */
+  lineHeight?: number
 }) {
+  const cell = { height: `${lineHeight}em`, lineHeight: `${lineHeight}em` }
   const reduced = prefersReducedMotion()
   // Starts at `from` when given, so the first painted frame is the start of
   // the roll rather than its answer flashing up and then rolling.
@@ -85,13 +89,13 @@ export function Odometer({
       <span aria-hidden className="inline-flex">
         {cols.map((c, i) =>
           c.kind === 'roll' ? (
-            <span key={i} className="inline-block h-[1.2em] overflow-hidden leading-[1.2em]">
+            <span key={i} className="inline-block overflow-hidden" style={cell}>
               <span
                 className="block will-change-transform"
-                style={{ transform: `translate3d(0, ${(-c.position * 1.2).toFixed(3)}em, 0)` }}
+                style={{ transform: `translate3d(0, ${(-c.position * lineHeight).toFixed(3)}em, 0)` }}
               >
                 {STRIP.map((d) => (
-                  <span key={d} className="block h-[1.2em]">
+                  <span key={d} className="block" style={cell}>
                     {d}
                   </span>
                 ))}
@@ -100,8 +104,8 @@ export function Odometer({
           ) : c.char === ' ' ? null : (
             <span
               key={i}
-              className="inline-block h-[1.2em] leading-[1.2em]"
-              style={c.kind === 'fade' ? { opacity: c.opacity } : undefined}
+              className="inline-block"
+              style={c.kind === 'fade' ? { ...cell, opacity: c.opacity } : cell}
             >
               {c.char}
             </span>

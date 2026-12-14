@@ -43,7 +43,7 @@ export function AskAgency({ week, paidPence }: { week: AgencyWeek; paidPence: nu
         it before it goes.
       </p>
       {status && (
-        <p role="status" className="mt-2 text-center text-sm text-positive">
+        <p key={status} role="status" className="rise mt-2 text-center text-sm text-positive">
           {status}
         </p>
       )}

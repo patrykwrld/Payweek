@@ -121,3 +121,123 @@ export function stepSpring(
 export const prefersReducedMotion = () =>
   typeof matchMedia === 'function' &&
   matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * The feel of each kind of movement, as stiffness and damping.
+ *
+ * follow — tracks a finger or pointer: no lag, no overshoot.
+ * settle — lands on a choice: one small overshoot, then still.
+ * soft   — something large moving, like a sheet: unhurried, barely past.
+ * lead / trail — the two edges of a highlight travelling between tabs.
+ *          The leading edge is quick and the trailing one lags, so it
+ *          stretches toward where it is going and catches itself up.
+ * pop    — a small thing confirming, like a figure being nudged.
+ */
+export const SPRINGS = {
+  follow: { stiffness: 900, damping: 50 },
+  settle: { stiffness: 280, damping: 22 },
+  soft: { stiffness: 260, damping: 24 },
+  lead: { stiffness: 620, damping: 36 },
+  trail: { stiffness: 190, damping: 19 },
+  pop: { stiffness: 520, damping: 16 },
+} as const
+
+export type SpringName = keyof typeof SPRINGS
+
+/**
+ * One animated value, driven by a real spring.
+ *
+ * Unlike a CSS transition it can be retargeted mid-flight without a jolt —
+ * it keeps its velocity — which is what lets a dragged sheet be let go, or a
+ * tab highlight change its mind halfway across. It paints through `onFrame`,
+ * which should only ever write a transform or an opacity.
+ *
+ * Reduced motion: every move is a jump to the end.
+ */
+export class Spring {
+  value: number
+  velocity = 0
+  private target: number
+  private feel: { stiffness: number; damping: number }
+  private frame = 0
+  private last = 0
+  private rest?: () => void
+  private readonly onFrame: (value: number) => void
+
+  constructor(initial: number, feel: SpringName, onFrame: (value: number) => void) {
+    this.value = initial
+    this.target = initial
+    this.feel = { ...SPRINGS[feel] }
+    this.onFrame = onFrame
+  }
+
+  /**
+   * Head for `target`, optionally with a different feel from here on, and
+   * optionally be told once it has come to rest there.
+   */
+  to(target: number, feel?: SpringName, onRest?: () => void): void {
+    this.target = target
+    if (feel) this.feel = { ...SPRINGS[feel] }
+    this.rest = onRest
+    if (prefersReducedMotion()) {
+      this.stop()
+      this.value = target
+      this.velocity = 0
+      this.onFrame(target)
+      this.settled()
+      return
+    }
+    if (this.frame) return
+    this.last = performance.now()
+    this.frame = requestAnimationFrame(this.tick)
+  }
+
+  /** Be at `value` now, with no motion — for following a finger exactly. */
+  jump(value: number): void {
+    this.stop()
+    this.rest = undefined
+    this.value = this.target = value
+    this.velocity = 0
+    this.onFrame(value)
+  }
+
+  /** Throw it: give it speed, then let it settle on its target. */
+  kick(velocity: number): void {
+    this.velocity = velocity
+    this.to(this.target, undefined, this.rest)
+  }
+
+  stop(): void {
+    cancelAnimationFrame(this.frame)
+    this.frame = 0
+  }
+
+  private settled() {
+    const rest = this.rest
+    this.rest = undefined
+    rest?.()
+  }
+
+  private tick = (now: number) => {
+    const dt = Math.min(0.05, (now - this.last) / 1000)
+    this.last = now
+    const state = { x: this.value, v: this.velocity }
+    stepSpring(state, this.target, dt, this.feel.stiffness, this.feel.damping)
+    this.value = state.x
+    this.velocity = state.v
+    const span = Math.max(1, Math.abs(this.target))
+    if (
+      Math.abs(this.value - this.target) < 0.0005 * span &&
+      Math.abs(this.velocity) < 0.005 * span
+    ) {
+      this.value = this.target
+      this.velocity = 0
+      this.frame = 0
+      this.onFrame(this.value)
+      this.settled()
+      return
+    }
+    this.onFrame(this.value)
+    this.frame = requestAnimationFrame(this.tick)
+  }
+}

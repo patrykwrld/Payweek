@@ -66,3 +66,48 @@ describe('stepSpring', () => {
     expect(Math.abs(a.x - b.x)).toBeLessThan(1e-9)
   })
 })
+
+describe('SPRINGS', () => {
+  it('each spring is its own copy, so changing one never changes another', async () => {
+    const { Spring, SPRINGS } = await import('./motion')
+    // Node has no animation frames; the springs only need to be scheduled.
+    globalThis.requestAnimationFrame ??= () => 1
+    globalThis.cancelAnimationFrame ??= () => {}
+    const s = new Spring(0, 'settle', () => {})
+    s.to(1, 'pop')
+    s.stop()
+    expect(SPRINGS.settle).toEqual({ stiffness: 280, damping: 22 })
+  })
+
+  it('says when it has come to rest, once, on the target', async () => {
+    const { Spring } = await import('./motion')
+    // A fake clock: each frame is 1/60s later than the last.
+    let now = 0
+    let queued: FrameRequestCallback | null = null
+    const raf = globalThis.requestAnimationFrame
+    const caf = globalThis.cancelAnimationFrame
+    globalThis.requestAnimationFrame = (cb) => ((queued = cb), 1)
+    globalThis.cancelAnimationFrame = () => (queued = null)
+    const realNow = performance.now
+    performance.now = () => now
+    try {
+      const seen: number[] = []
+      let rested = 0
+      const s = new Spring(0, 'follow', (v) => seen.push(v))
+      s.to(400, undefined, () => rested++)
+      for (let i = 0; i < 600 && queued; i++) {
+        now += 1000 / 60
+        const cb: FrameRequestCallback = queued
+        queued = null
+        cb(now)
+      }
+      expect(rested).toBe(1)
+      expect(seen.at(-1)).toBe(400)
+      expect(s.velocity).toBe(0)
+    } finally {
+      globalThis.requestAnimationFrame = raf
+      globalThis.cancelAnimationFrame = caf
+      performance.now = realNow
+    }
+  })
+})

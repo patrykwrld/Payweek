@@ -1,5 +1,6 @@
-import { Suspense } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Suspense, useEffect, useRef, type RefObject } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Spring } from '../lib/motion'
 import { ScreenSkeleton } from './states'
 import { useIsOnline, useQueuedWriteCount } from '../lib/offline'
 import { GearIcon, ListIcon, WalletIcon, WeekIcon } from './icons'
@@ -42,6 +43,118 @@ function OfflineBar() {
 }
 
 /**
+ * Where you are, drawn as one thing that moves rather than a colour that
+ * blinks from tab to tab.
+ *
+ * On a phone it is a short rule along the bar's top edge — the ledger's own
+ * mark, a line under the entry that matters. From `md` up it is the sidebar's
+ * soft highlight. Either way it travels on two springs, one per edge: the
+ * edge heading towards the new tab is quick, the one leaving is slower, so
+ * for a moment it stretches across the gap and then catches itself up.
+ * Transform only, so the compositor does all of it.
+ */
+function TabHighlight({ bar }: { bar: RefObject<HTMLDivElement | null> }) {
+  const rule = useRef<HTMLSpanElement>(null)
+  const pill = useRef<HTMLSpanElement>(null)
+  const { pathname } = useLocation()
+  const state = useRef<{
+    near: Spring
+    far: Spring
+    base: number
+    vertical: boolean
+    placed: boolean
+  } | null>(null)
+
+  useEffect(() => {
+    const container = bar.current
+    if (!container) return
+    if (!state.current) {
+      const paint = () => {
+        const s = state.current!
+        const a = s.near.value
+        const length = Math.max(0, s.far.value - a)
+        if (s.vertical) {
+          if (pill.current)
+            pill.current.style.transform = `translate3d(0, ${a.toFixed(2)}px, 0) scaleY(${(length / s.base).toFixed(4)})`
+        } else if (rule.current) {
+          rule.current.style.transform = `translate3d(${a.toFixed(2)}px, 0, 0) scaleX(${(length / s.base).toFixed(4)})`
+        }
+      }
+      state.current = {
+        near: new Spring(0, 'lead', paint),
+        far: new Spring(0, 'lead', paint),
+        base: 1,
+        vertical: false,
+        placed: false,
+      }
+    }
+    const s = state.current
+
+    const place = (animate: boolean) => {
+      const link = container.querySelector<HTMLElement>('a[aria-current="page"]')
+      if (!link) return
+      const vertical = matchMedia('(min-width: 48rem)').matches
+      let start: number
+      let end: number
+      if (vertical) {
+        start = link.offsetTop
+        end = start + link.offsetHeight
+        s.base = link.offsetHeight
+        if (pill.current) {
+          pill.current.style.left = `${link.offsetLeft}px`
+          pill.current.style.width = `${link.offsetWidth}px`
+          pill.current.style.height = `${s.base}px`
+        }
+      } else {
+        // The rule is narrower than the tab, centred over its icon.
+        const mid = link.offsetLeft + link.offsetWidth / 2
+        start = mid - 14
+        end = mid + 14
+        s.base = 28
+      }
+      const switched = vertical !== s.vertical
+      s.vertical = vertical
+      if (!animate || !s.placed || switched) {
+        s.placed = true
+        s.near.jump(start)
+        s.far.jump(end)
+        return
+      }
+      // Moving forward, the far edge leads; moving back, the near one does.
+      const forward = start > s.near.value
+      s.far.to(end, forward ? 'lead' : 'trail')
+      s.near.to(start, forward ? 'trail' : 'lead')
+    }
+
+    place(true)
+    // A ResizeObserver reports once as soon as it starts watching. That first
+    // report is not a resize, and jumping on it would cancel the move above.
+    let first = true
+    const watch = new ResizeObserver(() => {
+      if (first) first = false
+      else place(false)
+    })
+    watch.observe(container)
+    return () => watch.disconnect()
+  }, [bar, pathname])
+
+  return (
+    <>
+      <span
+        ref={rule}
+        aria-hidden
+        className="pointer-events-none absolute -top-px left-0 h-[2px] w-[28px] origin-left rounded-full bg-accent shadow-[0_0_10px_rgba(94,155,255,0.6)] will-change-transform md:hidden"
+      />
+      <span
+        ref={pill}
+        aria-hidden
+        className="pointer-events-none absolute top-0 hidden origin-top rounded-xl bg-accent/10 will-change-transform md:block"
+      />
+    </>
+  )
+}
+
+/**
  * One app, two shapes.
  *
  * On a phone it is what it has always been: a single column with the tabs
@@ -55,6 +168,7 @@ function OfflineBar() {
  * of anything to keep in step.
  */
 export function Shell() {
+  const bar = useRef<HTMLDivElement>(null)
   return (
     <div className="md:flex">
       <nav
@@ -74,7 +188,11 @@ export function Shell() {
           aria-hidden
           className="pointer-events-none absolute inset-x-0 bottom-full h-8 bg-gradient-to-t from-void to-transparent md:hidden"
         />
-        <div className="mx-auto flex max-w-md md:h-full md:max-w-none md:flex-col md:gap-1 md:p-4">
+        <div
+          ref={bar}
+          className="relative mx-auto flex max-w-md md:h-full md:max-w-none md:flex-col md:gap-1 md:p-4"
+        >
+          <TabHighlight bar={bar} />
           <p className="mb-6 hidden px-3 pt-2 text-lg font-semibold tracking-tight md:block">
             Payweek<span className="text-accent">.</span>
           </p>
@@ -84,10 +202,10 @@ export function Shell() {
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                `flex flex-1 flex-col items-center gap-1 py-3 text-xs font-semibold transition-colors
+                `relative flex flex-1 flex-col items-center gap-1 py-3 text-xs font-semibold transition-colors
                  md:flex-none md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-3 md:py-2.5 md:text-sm ${
                    isActive
-                     ? 'text-accent md:bg-accent/10'
+                     ? 'text-accent'
                      : 'text-muted md:hover:bg-surface md:hover:text-ink'
                  }`
               }

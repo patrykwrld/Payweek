@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { loggableAgencies } from '../lib/agencyChoices'
+import { Odometer } from './Odometer'
 import type { Json, Tables, TablesInsert } from '../lib/database.types'
 import {
   clampPoundsInput,
@@ -425,8 +426,10 @@ export function ShiftForm({
             <p className="text-xs font-medium uppercase tracking-wider text-muted">
               This shift pays
             </p>
+            {/* Rolls as the times change, so the effect of moving a finish
+                time by half an hour is seen happening, not worked out. */}
             <p className="font-mono text-2xl font-semibold tracking-tight">
-              {formatPence(preview.grossPence)}
+              <Odometer value={formatPence(preview.grossPence)} />
             </p>
           </div>
           <ul className="mt-3 space-y-1 border-t border-edge pt-3">

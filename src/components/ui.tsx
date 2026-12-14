@@ -1,5 +1,6 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { onBack } from '../lib/backButton'
+import { Spring } from '../lib/motion'
 import type { BreakdownLine } from '../lib/rateEngine'
 import { legendEntries } from '../lib/rateBands'
 import { createPortal } from 'react-dom'
@@ -163,6 +164,19 @@ export function Sheet({
   title: string
   children: ReactNode
 }) {
+  // The sheet can be pulled down and let go, like a real one: past a third
+  // of the way, or flicked, it goes; otherwise it springs back. It moves the
+  // outer layer only, because the inner one's entrance animation owns its
+  // transform, and it fades the dim behind it in step.
+  const lift = useRef<HTMLDivElement>(null)
+  const dim = useRef<HTMLDivElement>(null)
+  const pull = useRef<Spring | null>(null)
+  const drag = useRef<{ id: number; from: number; y: number; t: number; v: number } | null>(null)
+  const close = useRef(onClose)
+  useEffect(() => {
+    close.current = onClose
+  })
+
   // A sheet that lets the page scroll behind it feels broken on a phone.
   useEffect(() => {
     if (!open) return
@@ -182,26 +196,108 @@ export function Sheet({
     }
   }, [open, onClose])
 
+  useEffect(() => {
+    if (!open) return
+    const spring = new Spring(0, 'settle', (y) => {
+      const sheet = lift.current
+      if (!sheet) return
+      sheet.style.transform = y ? `translate3d(0, ${y}px, 0)` : ''
+      if (dim.current) {
+        const gone = Math.min(1, Math.max(0, y / (sheet.offsetHeight || 1)))
+        dim.current.style.opacity = String(1 - gone)
+      }
+    })
+    pull.current = spring
+    return () => {
+      spring.stop()
+      pull.current = null
+    }
+  }, [open])
+
+  function grab(e: PointerEvent<HTMLDivElement>) {
+    const at = e.target as Element
+    if (!at.closest('[data-grab]') || at.closest('button, a, input, select, textarea, summary')) {
+      return
+    }
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    const spring = pull.current
+    if (!spring) return
+    spring.stop()
+    drag.current = {
+      id: e.pointerId,
+      from: e.clientY - Math.max(0, spring.value),
+      y: e.clientY,
+      t: e.timeStamp,
+      v: 0,
+    }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  function move(e: PointerEvent<HTMLDivElement>) {
+    const d = drag.current
+    if (!d || d.id !== e.pointerId) return
+    const dt = (e.timeStamp - d.t) / 1000
+    if (dt > 0) d.v = 0.8 * ((e.clientY - d.y) / dt) + 0.2 * d.v
+    d.y = e.clientY
+    d.t = e.timeStamp
+    const raw = e.clientY - d.from
+    // Upward it resists, the way a sheet that is already fully open would.
+    pull.current?.jump(raw >= 0 ? raw : -10 * Math.log1p(-raw / 10))
+  }
+
+  function release(e: PointerEvent<HTMLDivElement>) {
+    const d = drag.current
+    const spring = pull.current
+    if (!d || d.id !== e.pointerId || !spring) return
+    drag.current = null
+    // A finger that stopped before lifting has no speed left to throw with.
+    const speed = e.timeStamp - d.t > 80 ? 0 : d.v
+    const height = lift.current?.offsetHeight ?? 0
+    const far = spring.value > Math.min(140, height * 0.33)
+    const flicked = speed > 650 && spring.value > 6
+    spring.velocity = speed
+    if (e.type === 'pointerup' && (far || flicked)) {
+      spring.to(height + 24, 'follow', () => {
+        close.current()
+        // If whoever owns the sheet chose to keep it open, bring it back.
+        requestAnimationFrame(() => pull.current?.to(0, 'settle'))
+      })
+    } else {
+      spring.to(0, 'settle')
+    }
+  }
+
   if (!open) return null
 
   return createPortal(
     <>
-      <button
-        type="button"
-        aria-label="Close"
-        onClick={onClose}
-        className="backdrop fixed inset-0 z-40 bg-[rgba(3,5,8,0.66)] backdrop-blur-[3px]"
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="sheet no-bar fixed inset-x-0 bottom-0 z-50 max-h-[88%] overflow-y-auto rounded-t-[26px] border-t border-hairline bg-surface px-[18px] pb-[max(1.875rem,env(safe-area-inset-bottom))] pt-2.5"
-      >
-        <div className="flex justify-center pb-2">
-          <span aria-hidden className="h-1 w-[38px] rounded-full bg-hairline" />
+      <div ref={dim} className="fixed inset-0 z-40">
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={onClose}
+          className="backdrop absolute inset-0 bg-[rgba(3,5,8,0.66)] backdrop-blur-[3px]"
+        />
+      </div>
+      <div ref={lift} className="fixed inset-x-0 bottom-0 z-50">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          onPointerDown={grab}
+          onPointerMove={move}
+          onPointerUp={release}
+          onPointerCancel={release}
+          className="sheet no-bar max-h-[88dvh] overflow-y-auto rounded-t-[26px] border-t border-hairline bg-surface px-[18px] pb-[max(1.875rem,env(safe-area-inset-bottom))]"
+        >
+          <div
+            data-grab
+            className="-mx-[18px] flex cursor-grab touch-none justify-center pb-2 pt-2.5 active:cursor-grabbing"
+          >
+            <span aria-hidden className="h-1 w-[38px] rounded-full bg-hairline" />
+          </div>
+          {children}
         </div>
-        {children}
       </div>
     </>,
     document.body,
@@ -218,8 +314,9 @@ export function SheetHeader({
   onClose?: () => void
   right?: ReactNode
 }) {
+  // The header is part of the handle: a sheet is pulled down by its top.
   return (
-    <div className="mb-4 flex items-center justify-between gap-3">
+    <div data-grab className="mb-4 flex touch-none items-center justify-between gap-3">
       <h2 className="text-[19px] font-semibold tracking-[-0.02em]">{title}</h2>
       {right ??
         (onClose && (

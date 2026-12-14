@@ -325,7 +325,7 @@
         padding: 1.5rem 1.5rem 1.6rem;
         opacity: 0; transform: translateY(18px);
         transition:
-          opacity 0.75s var(--ease), transform 0.75s var(--ease),
+          opacity 0.75s var(--ease), transform var(--spring-dur) var(--spring, var(--ease)),
           border-color 0.4s var(--ease), background 0.4s var(--ease);
       }
       .point.seen { opacity: 1; transform: none; }
@@ -400,9 +400,9 @@
       .ledger { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 0.4rem 1.4rem; max-width: 30rem; }
       .ledger .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
       .ledger .row:last-child { border-bottom: 0; }
-      .ledger .row span { color: var(--body); }
+      .ledger .row > span { color: var(--body); }
       .ledger .row b { font-size: 1.35rem; letter-spacing: -0.02em; }
-      .ledger .short span, .ledger .short b { color: #ff7b7b; }
+      .ledger .short > span, .ledger .short b { color: #ff7b7b; }
       .ex { font-size: 0.8rem; color: var(--muted); margin: 0.8rem 0 0; }
       .shot { display: flex; justify-content: center; }
       .shot img { width: 100%; max-width: 300px; height: auto; border-radius: 26px; border: 1px solid var(--line-2); box-shadow: 0 30px 60px rgba(0,0,0,0.5); background: #0d1117; }
@@ -463,6 +463,41 @@
       footer a:hover { color: var(--ink); }
       .flinks { display: flex; flex-wrap: wrap; gap: 1.4rem; margin-top: 0.7rem; }
       .small { margin-top: 1.5rem; max-width: 42rem; line-height: 1.6; }
+      /* ── motion, borrowed from the app ─────────────────────────────
+         Springs, not curves: the script below turns a real spring into a
+         CSS linear() easing (--spring), so things land with the same small
+         settle the app's do. Transform and opacity only, never on load
+         for its own sake, and nothing at all under reduced motion. */
+      :root { --spring-dur: 0.7s; }
+      .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      .odo { display: inline-flex; align-items: flex-start; }
+      .odo .col, .odo .ch { display: inline-block; height: 1.15em; line-height: 1.15em; }
+      .odo .col { overflow: hidden; }
+      .odo .strip { display: block; will-change: transform; transition: transform var(--spring-dur) var(--spring, var(--ease)); }
+      .odo .strip i { display: block; font-style: normal; height: 1.15em; }
+      /* The one hand-made mark on the page: a pen line through the wrong
+         number, a degree and a bit off true. Drawn once, like a pen. */
+      .ledger b.wrong { position: relative; transition: opacity 0.4s var(--ease) 0.2s; }
+      .ledger b.wrong::after {
+        content: ''; position: absolute; left: -0.2em; right: -0.2em; top: 52%;
+        height: 2px; border-radius: 2px; background: var(--ink);
+        transform-origin: left center; transform: rotate(-1.2deg);
+        transition: transform 0.42s cubic-bezier(0.3, 0, 0.2, 1);
+      }
+      .ledger.armed b.wrong::after { transform: rotate(-1.2deg) scaleX(0); }
+      .ledger.armed.struck b.wrong::after { transform: rotate(-1.2deg) scaleX(1); }
+      .ledger.armed.struck b.wrong { opacity: 0.6; }
+      .ledger.armed .short { opacity: 0; transform: translateY(6px); transition: opacity 0.5s var(--ease) 0.3s, transform var(--spring-dur) var(--spring, var(--ease)) 0.3s; }
+      .ledger.armed.struck .short { opacity: 1; transform: none; }
+      .store.mag { transition: box-shadow 0.3s var(--ease); }
+      .faq details[open] > p { animation: answer var(--spring-dur) var(--spring, var(--ease)) both; }
+      .faq summary::after { transition: transform var(--spring-dur) var(--spring, var(--ease)); }
+      .cta .swap { display: inline-block; animation: answer 0.45s var(--ease) both; }
+      @keyframes answer { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .odo .strip, .ledger b.wrong, .ledger b.wrong::after, .ledger.armed .short, .faq summary::after { transition: none; }
+        .faq details[open] > p, .cta .swap { animation: none; }
+      }
     </style>
   </head>
 
@@ -538,7 +573,7 @@
             Over a year of weekly pay, it adds up.
           </p>
           <div class="ledger" role="group" aria-label="Example payslip check">
-            <div class="row"><span>The payslip said</span><b>£437.53</b></div>
+            <div class="row"><span>The payslip said</span><b class="wrong">£437.53</b></div>
             <div class="row"><span>The hours came to</span><b>£467.53</b></div>
             <div class="row short"><span>Short by</span><b>£30.00</b></div>
           </div>
@@ -691,6 +726,94 @@
           items.forEach(function (el) { io.observe(el) })
         }
 
+        // A real spring, sampled into a CSS linear() easing, so CSS
+        // transitions on this page settle the way the app's springs do.
+        // Stiffness 260, damping 24: the app's "soft" feel.
+        var root = document.documentElement
+        var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (window.CSS && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)')) {
+          var x = 0, v = 0, time = 0, pts = ['0']
+          while (time < 2) {
+            for (var n = 0; n < 2; n++) { v += (-260 * (x - 1) - 24 * v) / 120; x += v / 120 }
+            time += 1 / 60
+            if (Math.abs(x - 1) < 0.001 && Math.abs(v) < 0.01) break
+            pts.push(x.toFixed(4))
+          }
+          pts.push('1')
+          root.style.setProperty('--spring', 'linear(' + pts.join(', ') + ')')
+          root.style.setProperty('--spring-dur', time.toFixed(3) + 's')
+        }
+
+        // The example check, worked as you watch: the two figures roll up
+        // like a counter, the payslip's is struck through by hand, then the
+        // difference arrives. Plain text until the script runs, and the
+        // screen reader always gets the plain figure.
+        var ledger = document.querySelector('.ledger')
+        if (ledger && hasIO && !reduce) {
+          var figs = ledger.querySelectorAll('b')
+          var strip = ''
+          for (var d = 0; d <= 9; d++) strip += '<i>' + d + '</i>'
+          strip += '<i>0</i>'
+          figs.forEach(function (b) {
+            var text = b.textContent, out = '<span class="vh">' + text + '</span><span class="odo" aria-hidden="true">'
+            for (var k = 0; k < text.length; k++) {
+              var ch = text.charAt(k)
+              out += /[0-9]/.test(ch)
+                ? '<span class="col"><span class="strip" data-d="' + ch + '">' + strip + '</span></span>'
+                : '<span class="ch">' + ch + '</span>'
+            }
+            b.innerHTML = out + '</span>'
+          })
+          ledger.classList.add('armed')
+          var roll = function (b, delay) {
+            b.querySelectorAll('.strip').forEach(function (s, k) {
+              s.style.transitionDelay = (delay + k * 0.045).toFixed(3) + 's'
+              s.style.transform = 'translate3d(0, ' + (-1.15 * +s.getAttribute('data-d')).toFixed(3) + 'em, 0)'
+            })
+          }
+          var watch = new IntersectionObserver(function (e) {
+            if (!e[0].isIntersecting) return
+            watch.disconnect()
+            roll(figs[0], 0)
+            roll(figs[1], 0.14)
+            setTimeout(function () { ledger.classList.add('struck') }, 950)
+            if (figs[2]) roll(figs[2], 1.3)
+          }, { threshold: 0.6 })
+          watch.observe(ledger)
+        }
+
+        // The download button leans a few pixels toward a mouse pointer and
+        // springs back when it leaves. Mouse only: on a phone there is
+        // nothing to lean toward.
+        if (!reduce && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          document.querySelectorAll('.get .store, .close .store').forEach(function (a) {
+            a.classList.add('mag')
+            var p = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, k: 620, c: 36 }, frame = 0, last = 0
+            var tick = function (now) {
+              var dt = Math.min(0.05, (now - last) / 1000)
+              last = now
+              for (var t = 0; t < dt; t += 1 / 120) {
+                var h = Math.min(1 / 120, dt - t)
+                p.vx += (-p.k * (p.x - p.tx) - p.c * p.vx) * h; p.x += p.vx * h
+                p.vy += (-p.k * (p.y - p.ty) - p.c * p.vy) * h; p.y += p.vy * h
+              }
+              a.style.transform = 'translate3d(' + p.x.toFixed(2) + 'px, ' + p.y.toFixed(2) + 'px, 0)'
+              var still = Math.abs(p.x - p.tx) + Math.abs(p.y - p.ty) < 0.02 && Math.abs(p.vx) + Math.abs(p.vy) < 0.05
+              frame = still ? 0 : requestAnimationFrame(tick)
+            }
+            var go = function (tx, ty, k, c) {
+              p.tx = tx; p.ty = ty; p.k = k; p.c = c
+              if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick) }
+            }
+            a.addEventListener('pointermove', function (e) {
+              if (e.pointerType !== 'mouse') return
+              var r = a.getBoundingClientRect()
+              go(((e.clientX - r.left) / r.width - 0.5) * 12, ((e.clientY - r.top) / r.height - 0.5) * 8 - 2, 620, 36)
+            })
+            a.addEventListener('pointerleave', function () { go(0, 0, 280, 22) })
+          })
+        }
+
         // The sticky download bar appears once the hero's own button has
         // scrolled out of sight, and goes again when the closing button is on
         // screen, so there are never two download buttons in view at once.
@@ -719,7 +842,7 @@
               navigator.share({ title: 'Payweek', text: 'Free app that checks your agency pay before payday.', url: LINK }).catch(function () {})
               return
             }
-            var done = function () { btn.textContent = 'Link copied'; setTimeout(function () { btn.textContent = 'Copy the link' }, 1800) }
+            var done = function () { btn.innerHTML = '<span class="swap">Link copied</span>'; setTimeout(function () { btn.innerHTML = '<span class="swap">Copy the link</span>' }, 1800) }
             if (navigator.clipboard) navigator.clipboard.writeText(LINK).then(done, function () { prompt('Copy this link:', LINK) })
             else prompt('Copy this link:', LINK)
           })
