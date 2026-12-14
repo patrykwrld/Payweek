@@ -16,6 +16,7 @@ import {
   purgeCacheIfAccountChanged,
 } from './lib/deviceCache'
 import { handleBack } from './lib/backButton'
+import { markSignedInHere } from './lib/returning'
 import { registerMutationDefaults } from './lib/offline'
 import { supabase } from './lib/supabase'
 import './index.css'
@@ -72,6 +73,7 @@ supabase.auth.onAuthStateChange((event, session) => {
     return
   }
   const userId = session?.user.id
+  if (userId) markSignedInHere()
   // A different account signing in without a reload — drop what's in memory
   // as well as on disk, so nothing of the previous one is on screen.
   if (userId && noteSignedInUser(userId)) queryClient.clear()

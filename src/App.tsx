@@ -1,10 +1,12 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { Capacitor } from '@capacitor/core'
 import { useAuth } from './auth/AuthProvider'
 import { SignIn } from './auth/SignIn'
 import { ResetPassword } from './auth/ResetPassword'
-import { REPLAY_EVENT, hasSeenIntro } from './lib/intro'
+import { REPLAY_EVENT, hasSeenIntro, markIntroSeen } from './lib/intro'
+import { agenciesQuery } from './lib/queries'
 import { Shell } from './components/Shell'
 import { QuickAdd } from './screens/QuickAdd'
 
@@ -41,8 +43,25 @@ export default function App() {
   // Settings works without one either.
   const [introDone, setIntroDone] = useState(hasSeenIntro)
 
+  // Replayed from Settings on purpose, as opposed to a fresh device: the
+  // first must always show, whatever the account holds.
+  const [replayed, setReplayed] = useState(false)
+
+  // Somebody with agencies already set up has used Payweek — they're on a
+  // new phone or a cleared browser, not meeting it for the first time. The
+  // same query the Week screen makes, so it is a head start, not an extra.
+  const askAccount = session !== null && !introDone && !replayed && !recovering
+  const agencies = useQuery({ ...agenciesQuery, enabled: askAccount })
+  const returning = askAccount && (agencies.data?.length ?? 0) > 0
   useEffect(() => {
-    const replay = () => setIntroDone(false)
+    if (returning) markIntroSeen()
+  }, [returning])
+
+  useEffect(() => {
+    const replay = () => {
+      setReplayed(true)
+      setIntroDone(false)
+    }
     window.addEventListener(REPLAY_EVENT, replay)
     return () => window.removeEventListener(REPLAY_EVENT, replay)
   }, [])
@@ -83,7 +102,18 @@ export default function App() {
 
   // After sign-in, not before: someone who hasn't decided to use Payweek yet
   // shouldn't be read four cards about it.
-  if (!introDone) {
+  if (!introDone && !returning) {
+    // A beat on the splash while the account answers, rather than starting
+    // the intro and yanking it away. Offline or failed: show the intro.
+    if (askAccount && agencies.isPending && !agencies.isPaused) {
+      return (
+        <main className="flex min-h-dvh items-center justify-center">
+          <p className="text-2xl font-semibold tracking-tight text-muted">
+            Payweek<span className="text-accent">.</span>
+          </p>
+        </main>
+      )
+    }
     return (
       <Suspense fallback={null}>
         <Intro onDone={() => setIntroDone(true)} />

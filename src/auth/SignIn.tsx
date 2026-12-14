@@ -11,6 +11,7 @@ import { keepSignedIn, setKeepSignedIn } from '../lib/authStorage'
 import { passwordProblem, usernameProblem } from '../lib/credentials'
 import { BreachedPassword } from '../components/BreachedPassword'
 import { arrivalMessage, linkArrival, signedUpUsername } from '../lib/linkArrival'
+import { isReturningDevice } from '../lib/returning'
 import {
   isUsernameFree,
   resendConfirmation,
@@ -133,14 +134,19 @@ function Quiet({ onClick, children }: { onClick: () => void; children: ReactNode
 }
 
 export function SignIn() {
-  const [mode, setMode] = useState<Mode>('signIn')
+  // Arrived from an email link but not signed in: say what the link did, and
+  // fill in the username they registered with, if it was on this device.
+  const [arrival] = useState(() => linkArrival())
+  // A stranger is almost certainly here to try it, so they get the sign-up
+  // form first; asking somebody with no account for a password is where new
+  // people quietly leave. Anyone this device has seen before gets sign-in.
+  const [mode, setMode] = useState<Mode>(() =>
+    arrival || isReturningDevice() ? 'signIn' : 'createAccount',
+  )
   const [notice, setNotice] = useState<Notice | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Arrived from an email link but not signed in: say what the link did, and
-  // fill in the username they registered with, if it was on this device.
-  const [arrival] = useState(() => linkArrival())
   // Sign in
   const [identifier, setIdentifier] = useState(() => (arrival ? signedUpUsername() : ''))
   const [password, setPassword] = useState('')
@@ -460,7 +466,7 @@ export function SignIn() {
           </PrimaryAction>
 
           <div className="flex justify-between text-sm">
-            <Quiet onClick={() => go('createAccount')}>Create an account</Quiet>
+            <Quiet onClick={() => go('createAccount')}>Create a free account</Quiet>
             <Quiet onClick={() => go('forgotPassword')}>
               Forgotten your password?
             </Quiet>
@@ -470,6 +476,14 @@ export function SignIn() {
       ) : mode === 'createAccount' ? (
         /* ------------------------------------------------ create account */
         <form onSubmit={doCreateAccount} className="space-y-4">
+          {/* At the top as well as the bottom: on a new phone somebody with
+              an account lands here, and must not have to fill in a sign-up
+              form to find the way past it. */}
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-edge bg-surface px-4 py-2.5 text-sm">
+            <span className="text-muted">Already use Payweek?</span>
+            <Quiet onClick={() => go('signIn')}>Sign in</Quiet>
+          </div>
+
           <Labelled
             label="Choose a username"
             hint="3–20 characters. Letters, numbers and underscores."
@@ -524,8 +538,11 @@ export function SignIn() {
           {error && <p className="text-sm text-negative">{error}</p>}
 
           <PrimaryAction disabled={busy}>
-            {busy ? 'Creating your account…' : 'Create my account'}
+            {busy ? 'Creating your account…' : 'Create my free account'}
           </PrimaryAction>
+          <p className="-mt-1 text-center text-xs text-muted">
+            Free. No card, no ads. Takes under a minute.
+          </p>
 
           <div className="text-center">
             <Quiet onClick={() => go('signIn')}>

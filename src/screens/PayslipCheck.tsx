@@ -10,6 +10,7 @@ import {
   selectCls,
 } from '../components/ui'
 import { LoadFailed, ScreenSkeleton } from '../components/states'
+import { AskAgency } from '../components/AskAgency'
 import { useIsOnline } from '../lib/offline'
 import {
   clampPoundsInput,
@@ -210,6 +211,10 @@ export function PayslipCheck() {
                 </li>
               ))}
             </ul>
+
+            {verdict.status === 'short' && paidPence !== null && (
+              <AskAgency week={week} paidPence={paidPence} />
+            )}
 
             <div className="mt-4">
               <PrimaryButton

@@ -12,18 +12,21 @@ import { bandColours } from './rateBands'
 // Row volumes are tiny (one user's data), so each table is fetched whole
 // and filtered client-side; RLS scopes rows to the signed-in user.
 
+/** Shared with App, which peeks at it to decide whether to show the intro. */
+export const agenciesQuery = {
+  queryKey: ['agencies'],
+  queryFn: async (): Promise<Tables<'agencies'>[]> => {
+    const { data, error } = await supabase
+      .from('agencies')
+      .select('*')
+      .order('name')
+    if (error) throw error
+    return data
+  },
+}
+
 export function useAgencies() {
-  return useQuery({
-    queryKey: ['agencies'],
-    queryFn: async (): Promise<Tables<'agencies'>[]> => {
-      const { data, error } = await supabase
-        .from('agencies')
-        .select('*')
-        .order('name')
-      if (error) throw error
-      return data
-    },
-  })
+  return useQuery(agenciesQuery)
 }
 
 export function useRateRules() {

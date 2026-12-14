@@ -17,7 +17,7 @@ import { useCreateAgency } from '../lib/useCreateAgency'
  * long it takes and what comes next, because the honest answer to "why
  * bother" is that the next step is the one that pays.
  */
-export function FirstRun() {
+export function FirstRun({ onReady }: { onReady: () => void }) {
   const { create, saving, stranded, error } = useCreateAgency()
 
   if (stranded) {
@@ -53,18 +53,20 @@ export function FirstRun() {
         set up.
       </h1>
       <p className="mb-7 mt-3 text-sm leading-relaxed text-muted">
-        A name and your hourly rate is enough to start. Night and weekend rates
-        come next, and you can leave those till later &mdash; Payweek just
-        won&rsquo;t know about them until you do.
+        A name and your hourly rate is enough to start. If nights or weekends
+        pay more, tick them below &mdash; or leave them for later. Next,
+        you&rsquo;ll log your first shift and see what it pays.
       </p>
 
       <AgencyFormFields
         submitLabel="Save and log a shift"
         pending={saving}
         error={error}
-        // Stay put. The screen behind this is the one they wanted, and it is
-        // ready the moment this saves.
-        onSubmit={(values, plan: RatePlan) => create(values, plan, () => {})}
+        // The button says "log a shift", so that is what happens: the Week
+        // screen appears behind this with the shift form already open. It
+        // used to just drop them on an empty week, which broke the promise
+        // and left the first £ figure one more decision away.
+        onSubmit={(values, plan: RatePlan) => create(values, plan, onReady)}
       />
 
       <p className="mt-5 text-center text-xs text-faint">

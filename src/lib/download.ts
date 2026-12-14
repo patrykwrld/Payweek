@@ -100,6 +100,40 @@ export async function shareImageFile(
   return 'downloaded'
 }
 
+/**
+ * Put a piece of text wherever the person wants to send it.
+ *
+ * Android app and mobile browsers get the system share sheet — WhatsApp,
+ * email, SMS, whatever the agency actually answers. A desktop browser
+ * usually has no share sheet for text, so the message goes on the clipboard
+ * instead, and the caller says so.
+ *
+ * 'cancelled' is somebody closing the share sheet, which is not an error.
+ */
+export async function shareText(
+  title: string,
+  text: string,
+): Promise<'shared' | 'copied' | 'cancelled'> {
+  try {
+    if (Capacitor.isNativePlatform()) {
+      await Share.share({ title, text, dialogTitle: title })
+      return 'shared'
+    }
+    if (typeof navigator.share === 'function') {
+      await navigator.share({ title, text })
+      return 'shared'
+    }
+  } catch (e) {
+    const name = e instanceof Error ? e.name : ''
+    const message = e instanceof Error ? e.message : String(e)
+    if (name === 'AbortError' || /cancel|abort/i.test(message)) return 'cancelled'
+    // Anything else — a browser that has share but refuses this call — falls
+    // through to the clipboard rather than leaving the button dead.
+  }
+  await navigator.clipboard.writeText(text)
+  return 'copied'
+}
+
 /** Straight to the filesystem, no share sheet. */
 export async function saveImageFile(filename: string, blob: Blob): Promise<void> {
   if (Capacitor.isNativePlatform()) {

@@ -17,6 +17,7 @@ import { nextWeekToCheck } from '../lib/payslipCheck'
 import { parsePoundsToPence } from '../lib/money'
 import { useInsertPayslip, usePayslips, useProfile } from '../lib/queries'
 import { TakeHome } from '../components/TakeHome'
+import { AskAgency } from '../components/AskAgency'
 import { agencyTakeHome, codeForAgency, takeHomeSetup } from '../lib/tax'
 import { formatDay, todayISO } from '../lib/weeks'
 
@@ -93,6 +94,7 @@ function NeedsChecking({ week }: { week: AgencyWeek }) {
   const insert = useInsertPayslip()
   const [input, setInput] = useState('')
   const [verdict, setVerdict] = useState<PayslipVerdict | null>(null)
+  const [paid, setPaid] = useState(0)
 
   const paidPence = parsePoundsToPence(input)
   const canSubmit = paidPence !== null && !insert.isPending
@@ -106,7 +108,12 @@ function NeedsChecking({ week }: { week: AgencyWeek }) {
         gross_pence: pence,
         net_pence: null,
       },
-      { onSuccess: () => setVerdict(comparePayslip(week.grossPence, pence)) },
+      {
+        onSuccess: () => {
+          setPaid(pence)
+          setVerdict(comparePayslip(week.grossPence, pence))
+        },
+      },
     )
   }
 
@@ -131,6 +138,7 @@ function NeedsChecking({ week }: { week: AgencyWeek }) {
           <span className="font-mono">{formatPence(week.grossPence)}</span>
           {!good && '. Worth asking about.'}
         </p>
+        {verdict.status === 'short' && <AskAgency week={week} paidPence={paid} />}
       </div>
     )
   }

@@ -89,7 +89,7 @@ export function QuickAdd() {
   // Only a genuinely empty account gets the setup screen. It used to appear
   // whenever nothing was ACTIVE, so archiving your last agency hid months of
   // shifts behind "let's get you set up".
-  if (isFirstRun(agencies)) return <FirstRun />
+  if (isFirstRun(agencies)) return <FirstRun onReady={() => setSheetOpen(true)} />
   const active = loggableAgencies(agencies)
 
   const noRates = active.filter(
@@ -185,6 +185,7 @@ export function QuickAdd() {
   }
 
   const clockMinutes = clockedInAt === null ? 0 : minutesSince(clockedInAt)
+  const sheetTitle = shifts.length === 0 ? 'Log your first shift' : 'Add a shift'
 
   return (
     <>
@@ -362,9 +363,9 @@ export function QuickAdd() {
       <Sheet
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
-        title="Add a shift"
+        title={sheetTitle}
       >
-        <SheetHeader title="Add a shift" onClose={() => setSheetOpen(false)} />
+        <SheetHeader title={sheetTitle} onClose={() => setSheetOpen(false)} />
         <ShiftForm
           agencies={agencies}
           rules={rules}
@@ -380,6 +381,7 @@ export function QuickAdd() {
                 }
               : undefined
           }
+          carriedBreak={last !== undefined}
           submitLabel="Log shift"
           pending={insert.isPending}
           error={insert.error}

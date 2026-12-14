@@ -74,6 +74,13 @@ interface Props {
   /** The shift being edited, which should not clash with itself. */
   excludeId?: string
   initial?: Partial<TablesInsert<'shifts'>>
+  /**
+   * The breaks in `initial` were copied from the previous shift rather than
+   * typed for this one. Said out loud on the form, because a 30-minute break
+   * carried over in silence quietly takes half an hour off every shift
+   * logged after it.
+   */
+  carriedBreak?: boolean
   submitLabel: string
   pending: boolean
   error: unknown
@@ -86,6 +93,7 @@ export function ShiftForm({
   shifts = [],
   excludeId,
   initial,
+  carriedBreak = false,
   submitLabel,
   pending,
   error,
@@ -99,7 +107,16 @@ export function ShiftForm({
   const [date, setDate] = useState(initial?.date ?? todayISO())
   const [startTime, setStartTime] = useState((initial?.start_time ?? '09:00').slice(0, 5))
   const [endTime, setEndTime] = useState((initial?.end_time ?? '17:00').slice(0, 5))
-  const [breaks, setBreaks] = useState<BreakDraft[]>(() => draftsFromInitial(initial))
+  const [breaks, setBreaksRaw] = useState<BreakDraft[]>(() => draftsFromInitial(initial))
+  // Showing until they touch the breaks themselves: after that it is their
+  // break, not one the app chose.
+  const [carried, setCarried] = useState(
+    () => carriedBreak && draftsFromInitial(initial).length > 0,
+  )
+  function setBreaks(next: (rows: BreakDraft[]) => BreakDraft[]) {
+    setCarried(false)
+    setBreaksRaw(next)
+  }
   const [manualRate, setManualRate] = useState(
     initial?.manual_rate_pence != null
       ? penceToPoundsInput(initial.manual_rate_pence)
@@ -254,6 +271,25 @@ export function ShiftForm({
           'Set the times'
         )}
       </p>
+
+      {carried && breakTotal > 0 && (
+        <div className="-mt-1 flex items-center gap-2 rounded-xl border border-edge bg-void py-1.5 pl-3.5 pr-1.5 text-[13px]">
+          <span className="min-w-0 flex-1 text-muted">
+            Same break as last shift:{' '}
+            <span className="font-mono text-ink">
+              {breakTotal < 60 ? `${breakTotal} min` : formatMinutes(breakTotal)}
+            </span>{' '}
+            unpaid
+          </span>
+          <button
+            type="button"
+            onClick={() => setBreaks(() => [])}
+            className="press min-h-9 shrink-0 rounded-lg px-2.5 font-semibold text-accent"
+          >
+            No break
+          </button>
+        </div>
+      )}
 
       {/* Offered, not applied. Logging a shift before working it is a real
           thing people do, so this stays a one-tap suggestion rather than
