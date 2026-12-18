@@ -166,7 +166,7 @@
       <h1>Two taps to join.<br>One to install.</h1>
       <p class="lede">
         Google won't let me release Payweek until <b>12 people</b> have joined
-        the test. <b>You don't have to use the app</b> — joining is what counts.
+        the test. <b>You don't have to use the app</b>. Joining is what counts.
         Takes about a minute.
       </p>
 
@@ -217,9 +217,9 @@
       <section class="what">
         <h3>What you're installing</h3>
         <p>
-          A free app that works out what each shift should actually pay —
-          night rates, weekend rates, unpaid breaks, shifts running past
-          midnight — and tells you when a payslip comes up short.
+          A free app that works out what each shift should actually pay,
+          with night rates, weekend rates, unpaid breaks and shifts running
+          past midnight, and tells you when a payslip comes up short.
         </p>
         <ul>
           <li>Free, and no adverts</li>
@@ -233,7 +233,7 @@
         <div class="box">
           <h3>On an iPhone?</h3>
           <p>
-            Then you can't test it — this part is Android only. Leave your
+            Then you can't test it, because this part is Android only. Leave your
             email and I'll tell you the day it's out properly.
           </p>
           <a href="/?s=qr-ios">Get the launch email →</a>
@@ -248,7 +248,7 @@
         </div>
         Payweek estimates pay from the hours and rates you enter. Give it your
         tax code and it will also estimate what is left after tax and National
-        Insurance &mdash; an estimate, not a payslip. It is not a substitute for
+        Insurance. That figure is an estimate, not a payslip. It is not a substitute for
         your payslip or advice from your agency, and it is not financial advice.
       </footer>
     </main>
@@ -270,13 +270,13 @@
         function done1() {
           s1.classList.add('done')
           document.getElementById('n1').textContent = '✓'
-          document.getElementById('p1').textContent = 'Joined — now do step 2'
+          document.getElementById('p1').textContent = 'Joined. Now do step 2'
           s2.classList.remove('locked')
         }
         function done2() {
           s2.classList.add('done')
           document.getElementById('n2').textContent = '✓'
-          document.getElementById('p2').textContent = 'Opted in — last one'
+          document.getElementById('p2').textContent = 'Opted in. Last one'
           s3.classList.remove('locked')
         }
         try {
@@ -293,7 +293,7 @@
           // Play cannot see the app until the group membership exists.
           if (s2.classList.contains('locked')) {
             ev.preventDefault()
-            alert('Join the group first (step 1) — Google Play won’t find the app until you have.')
+            alert('Join the group first (step 1). Google Play won’t find the app until you have.')
             return
           }
           try { localStorage.setItem(K2, '1') } catch (e) {}
@@ -302,7 +302,7 @@
         s3.addEventListener('click', function (ev) {
           if (!s3.classList.contains('locked')) return
           ev.preventDefault()
-          alert('Do step 2 first — Play only shows the app to testers who have opted in.')
+          alert('Do step 2 first. Play only shows the app to testers who have opted in.')
         })
 
         if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
