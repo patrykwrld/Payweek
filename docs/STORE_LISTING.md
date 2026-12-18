@@ -5,18 +5,25 @@ Paste-ready. Play limits: title 30 chars, short description 80, full 4000.
 ## Title (30 max)
 
 ```
-Payweek: Hours & Pay Tracker
+Payweek: Shift & Payslip Check
 ```
 
-(28 characters.)
+(30 characters — exactly the limit. Changed from "Payweek: Hours & Pay
+Tracker" in Dec 2026, alongside the move to Finance. "Hours tracker" put
+Payweek among hundreds of timesheet apps; the title is the most heavily
+weighted field in Play search, so it now names what only Payweek does —
+check a payslip — and "shift", which is how agency workers search. The
+first choice, "Payweek: Shift Pay & Payslip Check", is 34 characters and
+Play refuses it; "shift pay" lives in the short description instead.)
 
 ## Short description (80 max)
 
 ```
-Log agency shifts, see your expected pay, and catch an underpaid payslip.
+Log shifts, see your shift pay and take-home, and catch an underpaid payslip.
 ```
 
-(73 characters.)
+(77 characters. Carries "shift pay", "take-home" and "underpaid payslip",
+the searches the title has no room for.)
 
 ## Full description
 

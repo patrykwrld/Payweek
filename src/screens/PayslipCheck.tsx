@@ -12,6 +12,7 @@ import {
 import { LoadFailed, ScreenSkeleton } from '../components/states'
 import { AskAgency } from '../components/AskAgency'
 import { Odometer } from '../components/Odometer'
+import { ReviewAsk } from '../components/ReviewAsk'
 import { useIsOnline } from '../lib/offline'
 import {
   clampPoundsInput,
@@ -268,6 +269,7 @@ export function PayslipCheck() {
               </PrimaryButton>
               <ErrorText error={insert.error ?? update.error} />
             </div>
+            {saved && verdict.status === 'match' && <ReviewAsk />}
           </Card>
         )}
       </div>

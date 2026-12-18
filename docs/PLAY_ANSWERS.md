@@ -112,7 +112,7 @@ this is the short form.
 > ⚠️ The deletion URL is **not** the privacy policy URL. They are separate
 > fields and swapping them is a known rejection.
 
-**Declare exactly four data types.** For every one:
+**Declare exactly five data types.** For every one:
 Collected **Yes** · Shared **No** · Processed ephemerally **No** ·
 Purpose **App functionality** and nothing else.
 
@@ -122,13 +122,16 @@ Purpose **App functionality** and nothing else.
 | User IDs | Personal info — the username | **Required** |
 | Name | Personal info — the optional display name in Settings | **Optional** |
 | Other user-generated content | App activity — shifts, agencies, rates, payslip figures | **Required** |
+| Other financial info | Financial info — the optional tax code, student loan plan and pension % behind the take-home estimate | **Optional** |
 
-**Answer No to everything else**, in particular these three, which look like
+**Answer No to everything else**, in particular these, which look like
 they might apply and don't:
 
-- **Financial info** — Payweek stores pay rates and expected gross that the
-  *user typed in*. It never sees a card, a bank account or a transaction. Play
-  classifies typed-in figures as user-generated content.
+- **Financial info → payment info, purchase history, credit score** — Payweek
+  never sees a card, a bank account or a transaction. Only *Other financial
+  info* is declared, because since the take-home estimate the app stores a tax
+  code, a student loan plan (a debt) and a pension % when the user adds them.
+  See [DATA_SAFETY.md](DATA_SAFETY.md) type 5.
 - **App info and performance** — no crash reporting, no diagnostics, no
   analytics SDK. Deliberately.
 - **Device or other IDs** — none, including no advertising ID.
@@ -152,8 +155,12 @@ after the Data safety form, this is the matching answer.)
 
 ### Financial features
 
-**No** — select *My app does not provide any financial features*. See the note
-under Data safety for why.
+**No** — select *My app does not provide any financial features*. This stays
+true with the app in the Finance category: Play's list of financial features
+is loans, banking, earned wage advances, payments, wallets, buy-now-pay-later,
+trading, crypto, credit monitoring, financial advice and insurance. Payweek
+estimates pay from figures the user types and says plainly that it is not
+financial advice, so none of them applies. Do **not** tick *Financial advice*.
 
 ### Health
 
@@ -173,7 +180,7 @@ All copy is in [STORE_LISTING.md](STORE_LISTING.md); all images are in
 
 | Field | Value |
 | --- | --- |
-| App name | `Payweek: Hours & Pay Tracker` |
+| App name | `Payweek: Shift & Payslip Check` |
 | Short description | STORE_LISTING.md — 73 chars, paste as-is |
 | Full description | STORE_LISTING.md — paste as-is |
 | App icon | `assets/play/icon-512.png` |

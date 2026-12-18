@@ -8,7 +8,7 @@ this file. Follow it in order and stop where it says to stop.
 
 | | |
 | --- | --- |
-| App | Payweek: Hours & Pay Tracker |
+| App | Payweek (listed until now as "Payweek: Hours & Pay Tracker") |
 | Package | `app.payweek` |
 | Version name | `1.5.0` |
 | Version code | `7` |
@@ -78,10 +78,25 @@ uploaded; 7 replaces it and contains everything it had.
 ## Then update the store listing
 
 The live description still says the app does not calculate tax. That
-becomes false with this release.
+becomes false with this release. The name and short description change
+too, to match the move to the Finance category.
 
 1. Go to **Grow users → Store presence → Main store listing**.
-2. Replace **Full description** with exactly this (about 2,000 of 4,000
+2. **App name:** replace it with exactly this (30 of 30 characters):
+
+   ```
+   Payweek: Shift & Payslip Check
+   ```
+
+   If Play says it is too long, check for a trailing space. Do not shorten
+   it any other way; report back instead.
+3. **Short description:** replace it with exactly this (77 of 80):
+
+   ```
+   Log shifts, see your shift pay and take-home, and catch an underpaid payslip.
+   ```
+
+4. Replace **Full description** with exactly this (about 2,000 of 4,000
    characters):
 
    ```
@@ -128,8 +143,8 @@ becomes false with this release.
    from your agency, and it is not financial advice.
    ```
 
-3. Leave the app name and short description as they are.
-4. **Save**. If Play asks to send the change for review, send it.
+5. Leave the icon, feature graphic and screenshots as they are.
+6. **Save**. If Play asks to send the change for review, send it.
 
 ## Then change the category
 
@@ -137,10 +152,55 @@ becomes false with this release.
 2. **App category:** change **Productivity** to **Finance**. App, not game.
 3. **Save**.
 
+## Then bring the declarations into line
+
+A Finance app that stores tax details has to say so. The app has stored an
+optional tax code, student loan plan and pension % since the take-home
+estimate; the Data safety form still declares only personal info and app
+activity, which under-declares. Fix that, and confirm the financial
+features answer, which does **not** change.
+
+### Data safety: add one data type
+
+1. Go to **Monitor and improve → Policy and programs → App content →
+   Data safety → Manage** (or **Edit**).
+2. Click through to **Data types**. Keep everything already ticked exactly
+   as it is.
+3. Under **Financial info**, tick **Other financial info** only. Leave
+   *Payment info*, *Purchase history* and *Credit score* unticked.
+4. Answer its questions:
+
+   | Question | Answer |
+   | --- | --- |
+   | Collected | **Yes** |
+   | Shared | **No** |
+   | Processed ephemerally | **No** |
+   | Required or optional | **Optional** (users can choose not to provide it) |
+   | Why is it collected | **App functionality** only |
+
+5. Go to the preview at the end, check *Other financial info* appears beside
+   the existing types, and **Save**. Do not change anything else on the
+   form: encryption in transit **Yes**, deletion **Yes**, deletion URL
+   `https://payweek.app/delete-account.html`.
+
+### Financial features: confirm, do not change
+
+1. On the same **App content** page, open **Financial features**.
+2. It should say **My app doesn't provide any financial features**. Leave it.
+   Payweek is not a bank, lender, wallet, payment service or adviser; do
+   **not** tick *Financial advice* or *Other*.
+3. If it is blank or different, select *My app doesn't provide any financial
+   features* and **Save**. Report what it said before.
+
 ## Report back
 
 Tell the owner:
 
 - whether the release is In review, plus any warnings or errors, word for word
-- whether the listing and the category change were saved and sent for review
+- whether the new name, short and full description were saved and sent for review
+- whether the category is now Finance
+- whether Data safety now lists *Other financial info*, and what Financial
+  features said
+- the date the listing changes were saved: the owner compares Store
+  performance traffic before and after it, 3–4 weeks on
 - anything you skipped, and why

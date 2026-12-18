@@ -179,7 +179,7 @@ upload.
 
 In Play Console → **Create app**:
 
-- App name: **Payweek: Hours & Pay Tracker**
+- App name: **Payweek: Shift & Payslip Check** (the original listing used "Payweek: Hours & Pay Tracker")
 - Language: English (UK) · Type: App · Free
 
 Then work through **App content** — Google won't let you release until every

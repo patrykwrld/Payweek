@@ -144,6 +144,7 @@ file and the Play form before shipping:
 
 1. **Adding any analytics or crash reporting** (Firebase, Sentry, …) → you must
    then declare *App info and performance* and probably *Device or other IDs*.
-2. **Adding net-pay/tax estimation that ingests real payslip documents or bank
-   data** → may cross into *Financial info*, and Play's financial-features
-   declaration would need revisiting.
+2. **Reading real payslip documents or bank data** (an upload, an open-banking
+   link) → declare the matching *Financial info* types, and revisit the
+   financial-features declaration. Typed-in tax details are already covered by
+   type 5.

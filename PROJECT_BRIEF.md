@@ -10,7 +10,7 @@ Build **Payweek** (domain: payweek.app) — an hours & earnings tracker for agen
 
 ## Brand & positioning
 
-- Name: **Payweek**. Play Store title: "Payweek: Hours & Pay Tracker". Tagline: "Know what's in your packet."
+- Name: **Payweek**. Play Store title: "Payweek: Shift & Payslip Check" (was "Payweek: Hours & Pay Tracker" until Dec 2026). Tagline: "Know what's in your packet."
 - Positioning: radically simple. Competitors (Graft, Shifter, Work Log) are cluttered; Payweek answers one question fast — "what's my pay week looking like?" Every screen must justify its existence against that.
 - Design: dark/void background, one accent color, generous spacing, no clutter. Display font: Syne; data/numbers: JetBrains Mono. Big legible numbers — this is used one-handed in a warehouse car park.
 
