@@ -41,6 +41,8 @@ rate, every subtotal. No black box.
 CATCH AN UNDERPAYMENT
 Enter the gross from your payslip and Payweek tells you whether it matches or
 how far short it is, with the shift-by-shift comparison behind the number.
+Short? Send your agency a ready-written message listing every shift. Typed a
+figure wrong? Tap the week and fix it.
 
 BUILT FOR THE CAR PARK
 • Add a shift in seconds, or repeat your last one with one tap
