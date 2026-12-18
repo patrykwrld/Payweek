@@ -131,10 +131,16 @@ becomes false with this release.
 3. Leave the app name and short description as they are.
 4. **Save**. If Play asks to send the change for review, send it.
 
+## Then change the category
+
+1. Go to **Grow users → Store presence → Store settings**.
+2. **App category:** change **Productivity** to **Finance**. App, not game.
+3. **Save**.
+
 ## Report back
 
 Tell the owner:
 
 - whether the release is In review, plus any warnings or errors, word for word
-- whether the listing was saved and sent for review
+- whether the listing and the category change were saved and sent for review
 - anything you skipped, and why

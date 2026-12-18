@@ -97,9 +97,17 @@ performance improvements" tells nobody anything and reviewers notice.
 
 ## Category and contact
 
-- Category: **Productivity** (Finance is defensible, but Payweek tracks work
-  rather than managing money — Productivity fits the "one job, done fast"
-  positioning better)
+- Category: **Finance** (changed from Productivity, Dec 2026). Productivity
+  made sense when Payweek only tracked hours. Since take-home, per-agency
+  tax codes and the payslip check, what it does is money: is my pay right,
+  and what will I keep. A UK Play search on 18 Dec 2026 for payslip and
+  shift-pay apps found the closest neighbours in Finance: the UK salary and
+  tax calculators, "UK Shift Pay Tracker", MoneyClock, Payslip (500k+).
+  Productivity's equivalents are mostly shift calendars and timesheets with
+  1–10M installs, where "catch an underpaid payslip" is invisible.
+  Finance does not add policy requirements for an app like this: every app
+  completes the Financial features declaration whatever its category, and
+  Finance is only compulsory for loan and earned-wage-access apps.
 - Tags: time tracking, timesheet, payroll, shift work
 - Contact email: `privacy@payweek.app` — the same monitored inbox as the
   privacy policy, and it is live on Google Workspace
