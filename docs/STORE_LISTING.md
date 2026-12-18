@@ -42,7 +42,7 @@ Set up each agency once and Payweek prices every minute you work:
 • Shifts that run past midnight, split across the right rates
 • Unpaid breaks taken out of the band they actually fall in
 
-Tap any shift to see exactly how the figure was reached — every band, every
+Tap any shift to see exactly how the figure was reached: every band, every
 rate, every subtotal. No black box.
 
 CATCH AN UNDERPAYMENT
@@ -53,7 +53,7 @@ figure wrong? Tap the week and fix it.
 
 BUILT FOR THE CAR PARK
 • Add a shift in seconds, or repeat your last one with one tap
-• Works with no signal — shifts save on your phone and sync when you reconnect
+• Works with no signal. Shifts save on your phone and sync when you reconnect
 • Big, legible numbers you can read one-handed
 • Holiday accrual shown as its own line, so you know what is building up
 • See your take-home after tax, NI, student loan and pension (optional)
@@ -62,12 +62,12 @@ BUILT FOR THE CAR PARK
 • Export everything to a spreadsheet whenever you want
 
 NO NONSENSE
-No ads. No tracking. Your data is yours — export it or delete it whenever you
+No ads. No tracking. Your data is yours: export it or delete it whenever you
 like.
 
 Payweek estimates pay from the hours and rates you enter. Add your tax code
-and it also estimates what is left after tax and National Insurance — an
-estimate, not a payslip. It is not a substitute for your payslip or advice
+and it also estimates what is left after tax and National Insurance. That
+figure is an estimate, not a payslip. It is not a substitute for your payslip or advice
 from your agency, and it is not financial advice.
 ```
 
@@ -96,7 +96,7 @@ Log agency shifts and see what you're owed as the week goes on. Night and weeken
 
 Check a payslip against your own hours when it lands, and export everything to a spreadsheet whenever you want.
 
-Works with no signal — shifts save on your phone and sync when you reconnect.
+Works with no signal. Shifts save on your phone and sync when you reconnect.
 ```
 
 For later releases, say what changed in plain English. "Bug fixes and
