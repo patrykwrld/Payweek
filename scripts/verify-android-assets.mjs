@@ -23,7 +23,10 @@ if (!existsSync(index)) {
 }
 
 const html = readFileSync(index, 'utf8')
-const isApp = html.includes('Payweek — Hours')
+// The app's page is the one with React's mount point. Not the <title>: that
+// is store-facing copy and gets renamed (it did, Dec 2026, and this check
+// then refused a perfectly good bundle).
+const isApp = html.includes('id="root"')
 const isLanding = /know what you&rsquo;re owed|know what you're owed/i.test(html)
 
 if (isLanding || !isApp) {
