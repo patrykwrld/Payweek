@@ -25,6 +25,7 @@ import {
   useDeletePayslip,
   useInsertPayslip,
   usePayslips,
+  useUpdatePayslip,
   useRateRules,
   useShifts,
 } from '../lib/queries'
@@ -37,6 +38,7 @@ export function PayslipCheck() {
   const payslips = usePayslips()
   const insert = useInsertPayslip()
   const remove = useDeletePayslip()
+  const update = useUpdatePayslip()
   const online = useIsOnline()
 
 
@@ -81,8 +83,20 @@ export function PayslipCheck() {
   const verdict =
     week && paidPence !== null ? comparePayslip(week.grossPence, paidPence) : null
 
+  // A week that already has a payslip gets it corrected, not a second one
+  // beside it. Saving twice used to leave the first, wrong figure in charge.
+  const existing = week
+    ? payslips.data?.find(
+        (p) => p.agency_id === week.agency.id && p.period_start === week.weekStart,
+      )
+    : undefined
+
   function save() {
     if (!week || paidPence === null) return
+    if (existing) {
+      update.mutate({ id: existing.id, gross_pence: paidPence }, { onSuccess: () => setSaved(true) })
+      return
+    }
     insert.mutate(
       {
         agency_id: week.agency.id,
@@ -248,11 +262,11 @@ export function PayslipCheck() {
               <PrimaryButton
                 type="button"
                 onClick={save}
-                disabled={insert.isPending || saved}
+                disabled={insert.isPending || update.isPending || saved}
               >
-                {saved ? 'Saved ✓' : 'Save this payslip'}
+                {saved ? 'Saved ✓' : existing ? 'Replace the saved payslip' : 'Save this payslip'}
               </PrimaryButton>
-              <ErrorText error={insert.error} />
+              <ErrorText error={insert.error ?? update.error} />
             </div>
           </Card>
         )}

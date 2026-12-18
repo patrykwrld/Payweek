@@ -19,6 +19,11 @@ loan and pension; a tax code per agency), plus:
 - **The break copied from the last shift is shown**, with a "No break"
   button. It used to be reused silently.
 - **Returning users skip the intro** on a new phone.
+- **Pay weeks can be corrected.** Tap a week on Payday to change or remove
+  the payslip figure, or open any of its shifts to fix it. Re-checking a
+  week now replaces its payslip instead of saving a second one beside it.
+  The database holds one payslip per agency week (`one_payslip_per_week`,
+  applied 16 Dec 2026).
 - **Clock in and Repeat never log to an archived agency.** They use its
   active replacement. The live database already un-archives an agency that
   gets a current shift, so older builds are covered too.
@@ -51,7 +56,7 @@ Production → Create new release**.
 
 1. Upload `android\app\build\outputs\bundle\release\app-release.aab`.
 2. **Release name:** `1.5.0 (7)`
-3. **Release notes**, `en-GB` (466 of Play's 500 characters):
+3. **Release notes**, `en-GB` (478 of Play's 500 characters):
 
 ```
 Know what you'll take home, and what to do when you're short.
@@ -59,7 +64,7 @@ Know what you'll take home, and what to do when you're short.
 • Each agency gets its own tax code, worked out the way payroll does
 • Payslip short? Send your agency a ready-written message listing every shift
 • A break copied from your last shift is now shown, with one tap to remove it
-• Set up and log your first shift in one go
+• Tap a pay week to fix a wrong payslip figure or shift
 • Bug fixes
 
 The take-home figure is an estimate, not a payslip.

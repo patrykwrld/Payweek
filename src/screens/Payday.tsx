@@ -18,6 +18,7 @@ import { parsePoundsToPence } from '../lib/money'
 import { useInsertPayslip, usePayslips, useProfile } from '../lib/queries'
 import { TakeHome } from '../components/TakeHome'
 import { AskAgency } from '../components/AskAgency'
+import { WeekSheet } from '../components/WeekSheet'
 import { agencyTakeHome, codeForAgency, takeHomeSetup } from '../lib/tax'
 import { formatDay, todayISO } from '../lib/weeks'
 
@@ -204,6 +205,8 @@ export function Payday() {
   const profile = useProfile()
   const payslips = usePayslips()
   const online = useIsOnline()
+  // Which week is open in the sheet, by the same key payslips are filed under.
+  const [openKey, setOpenKey] = useState<string | null>(null)
 
   if (data.status === 'pending' || profile.isPending || payslips.isPending) {
     return <ScreenSkeleton rows={3} />
@@ -223,12 +226,11 @@ export function Payday() {
   const toCheck = nextWeekToCheck(weeks, payslips.data, today)
 
   // Same key PayslipCheck saves under: agency plus the week it covers.
-  const paidBy = new Map(
-    payslips.data.map((slip) => [
-      `${slip.agency_id}|${slip.period_start}`,
-      slip.gross_pence,
-    ]),
+  const slipBy = new Map(
+    payslips.data.map((slip) => [`${slip.agency_id}|${slip.period_start}`, slip]),
   )
+  const keyOf = (w: AgencyWeek) => `${w.agency.id}|${w.weekStart}`
+  const openWeek = openKey === null ? undefined : weeks.find((w) => keyOf(w) === openKey)
 
   const byAgency = new Map<string, typeof weeks>()
   for (const week of weeks) {
@@ -323,7 +325,7 @@ export function Payday() {
                   )
                   const status = statusOf(
                     week,
-                    paidBy.get(`${week.agency.id}|${week.weekStart}`),
+                    slipBy.get(keyOf(week))?.gross_pence,
                     today,
                   )
                   return (
@@ -334,7 +336,14 @@ export function Payday() {
                           DOT[status.kind]
                         }`}
                       />
-                      <div className="card-raised rounded-[18px] border border-edge bg-surface p-3.5">
+                      {/* The whole card opens the week, because that is where
+                          a wrong payslip figure or a wrong shift gets fixed. */}
+                      <button
+                        type="button"
+                        onClick={() => setOpenKey(keyOf(week))}
+                        aria-label={`Week ending ${formatDay(week.weekEnd)}, ${formatPence(week.grossPence)}, ${status.label}. Open to check or fix.`}
+                        className="press card-raised block w-full rounded-[18px] border border-edge bg-surface p-3.5 text-left transition-colors hover:border-accent"
+                      >
                         <div className="flex items-baseline justify-between gap-2.5">
                           <p className="text-sm font-semibold">
                             Week ending {formatDay(week.weekEnd)}
@@ -382,8 +391,11 @@ export function Payday() {
                               </span>
                             </span>
                           )}
+                          <span aria-hidden className="ml-auto text-[12px] text-faint">
+                            {status.kind === 'upcoming' ? 'Details ›' : 'Edit ›'}
+                          </span>
                         </div>
-                      </div>
+                      </button>
                     </div>
                   )
                 })}
@@ -392,6 +404,15 @@ export function Payday() {
           )
         })}
       </div>
+
+      {openWeek && (
+        <WeekSheet
+          key={openKey}
+          week={openWeek}
+          payslip={slipBy.get(openKey!)}
+          onClose={() => setOpenKey(null)}
+        />
+      )}
 
       <Link
         to="/check"

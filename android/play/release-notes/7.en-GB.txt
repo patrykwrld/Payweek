@@ -3,7 +3,7 @@ Know what you'll take home, and what to do when you're short.
 • Each agency gets its own tax code, worked out the way payroll does
 • Payslip short? Send your agency a ready-written message listing every shift
 • A break copied from your last shift is now shown, with one tap to remove it
-• Set up and log your first shift in one go
+• Tap a pay week to fix a wrong payslip figure or shift
 • Bug fixes
 
 The take-home figure is an estimate, not a payslip.

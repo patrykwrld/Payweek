@@ -187,6 +187,17 @@ export function useInsertPayslip() {
   })
 }
 
+/** For correcting a payslip figure that was typed wrong. */
+export function useUpdatePayslip() {
+  return useInvalidating(
+    'payslips',
+    async ({ id, gross_pence }: { id: string; gross_pence: number }) => {
+      const { error } = await supabase.from('payslips').update({ gross_pence }).eq('id', id)
+      if (error) throw error
+    },
+  )
+}
+
 export function useDeletePayslip() {
   return useInvalidating('payslips', async (id: string) => {
     const { error } = await supabase.from('payslips').delete().eq('id', id)
