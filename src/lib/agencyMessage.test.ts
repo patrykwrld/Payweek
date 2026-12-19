@@ -44,9 +44,9 @@ describe('shortPayMessage', () => {
 
   it('states both figures and the difference', () => {
     // 4h + 7.5h at £12 = £138.00; paid £120.00.
-    expect(text).toContain('should be £138.00 gross')
+    expect(text).toContain('should have been paid £138.00 gross')
     expect(text).toContain('shows £120.00')
-    expect(text).toContain('£18.00 less')
+    expect(text).toContain('£18.00 less than expected')
   })
 
   it('names the week by the day it ended', () => {
@@ -54,15 +54,19 @@ describe('shortPayMessage', () => {
   })
 
   it('lists every shift in the order they were worked', () => {
-    const lines = text.split('\n').filter((l) => l.startsWith('•'))
+    const lines = text.split('\n').filter((l) => / to \d\d:\d\d /.test(l))
     expect(lines).toEqual([
-      '• Tue 1 Dec 08:00–12:00 · 4h paid · £48.00',
-      '• Thu 3 Dec 08:00–16:00 · 7.5h paid · £90.00',
+      'Tue 1 Dec, 08:00 to 12:00 (4h paid): £48.00',
+      'Thu 3 Dec, 08:00 to 16:00 (7.5h paid): £90.00',
     ])
   })
 
   it('asks, rather than accuses', () => {
-    expect(text).toMatch(/Could you check this/)
+    expect(text).toMatch(/Could you have a look/)
     expect(text).not.toMatch(/owe|illegal|legal/i)
+  })
+
+  it('reads like a person wrote it: no dashes, bullets or dots', () => {
+    expect(text).not.toMatch(/[—–•·]/)
   })
 })
