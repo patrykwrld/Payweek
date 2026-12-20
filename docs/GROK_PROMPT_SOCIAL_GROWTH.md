@@ -276,6 +276,91 @@ Targets to aim for, and to revise with me after 4 weeks of real data:
 - Every week: at least one post that beats our previous average by 3 times.
 - Every week: every real comment answered.
 
+==================================================
+PART 12. DEFINITIONS (USE THESE MEANINGS IN EVERY REPORT)
+==================================================
+
+Hook: the first line of a caption or the first 1 to 2 seconds of a video. Its only job is to stop the scroll. If the hook fails, nothing after it is seen.
+Retention (or average watch time): how much of a video people watch, as seconds or a percentage. The platforms push videos that people watch to the end. Under 50% on a 15 second video means the hook or the pacing is weak.
+Rewatch rate: people watching a short video more than once. Short loops (7 to 10 seconds) that end where they start get more of it.
+Impressions: how many times a post was shown on screens, counting repeats.
+Reach: how many different accounts saw a post. Reach is what grows an account; impressions can rise just from the same people seeing it again.
+Views: each platform counts these differently (TikTok counts a play almost instantly, Instagram counts a Reel play). Compare views only within one platform, never across platforms.
+Engagement: likes, comments, shares and saves added together.
+Engagement rate: engagement divided by reach, times 100. Example: 40 interactions from 1,000 accounts reached is 4%. Use reach, not followers, so posts from different weeks can be compared fairly.
+Saves: people bookmarking a post to come back to it. The strongest sign that a post is useful. Explainers (pillar 2) should earn saves.
+Shares (or sends): people sending a post to someone else, in DMs, WhatsApp or stories. The strongest sign of word of mouth, and the metric that matters most for Payweek, because workers tell workmates.
+Profile visits: people tapping through to the profile after seeing a post. A good post with few profile visits means the post was entertaining but did not make people curious about Payweek.
+Link clicks (or website taps): taps on the bio link or a link sticker.
+Click through rate (CTR): link clicks divided by people who saw the link, times 100.
+Follower growth: new followers minus unfollows over a period. Report it per week, not as a total.
+Conversion: someone doing the thing we actually want, here installing Payweek from Google Play or opening payweek.app/app.
+Store listing visitors and acquisitions: the Play Console numbers for people who opened the Play page and people who installed. Find them in Play Console under Grow users, Store performance.
+UTM source (or referrer): the label in a tracked link (utm_source=tiktok, for example) that tells Play Console which platform sent an install. Always use the tracked links from Part 1 so this works.
+CTA (call to action): the one thing a post asks people to do next: follow, comment, save, share or install. One CTA per post, never three.
+For You Page (FYP) or Explore: the recommendation feeds where people who do not follow us discover our posts. Almost all growth comes from here, not from followers.
+Niche: the specific topic and audience an account is known for. Ours is UK agency pay and payslips. Posts outside the niche confuse the algorithm about who to show us to.
+Evergreen content: posts that stay useful for months (how holiday pay builds up). Topical content: posts tied to a moment (the April tax year change). Use both.
+Pillar: one of the five repeating themes in Part 4.
+Series: a named, repeating format ("Payslip check Friday") people come back for.
+Repurposing: turning one idea into versions for several platforms, with a new hook and format for each, rather than pasting the same caption everywhere.
+UGC (user generated content): posts made by real users about Payweek. Only reshare with written permission (see Part 8).
+Social proof: real signs other people use and trust Payweek, such as genuine Play reviews and comments. Never fake it.
+Shadowban: when a platform quietly limits an account's reach, usually after spammy behaviour (mass following, repeated links, banned hashtags, the same comment pasted many times). Avoid the behaviour; there is no trick to undo it except posting normally for a while.
+Engagement pod: a group that agrees to like and comment on each other's posts to fool the algorithm. Banned for us (Part 9).
+Alt text: a written description of an image for people using screen readers. Add it to every image post on Instagram, Facebook and X.
+Safe zone: the middle area of a vertical video that is not covered by the platform's buttons and caption. Keep all on screen text inside it (roughly: not in the top 15% or the bottom 25%, and not on the right edge where the like buttons sit).
+
+==================================================
+PART 13. READY TO USE: HOOKS, CAPTIONS, HASHTAGS, SPECS
+==================================================
+
+Hook bank (rewrite freely, keep them true, never claim a specific person was underpaid unless it is our worked example)
+- "My payslip said £437.53. My hours said £467.53."
+- "Night rate after midnight. Is it actually on your payslip?"
+- "Your break comes off the band it falls in. Not the cheapest one."
+- "£622 on the timesheet. About £515 in your pocket. Here's where it goes (estimate)."
+- "Agency workers get holiday pay too. 12.07% of every hour."
+- "What 1257L on your payslip actually means."
+- "Why your first payslip at a new agency can look wrong."
+- "Two agencies, two tax codes. Here's why."
+- "Would you have noticed £30 missing?"
+- "Check this before payday Friday."
+- "POV: you finally check your payslip against your hours."
+- "Send this to someone who works nights."
+- "Short on your payslip? Here's the polite message to send your agency."
+- "Free app, no ads, your agency never sees it. Here's what it does."
+
+Caption structure (any platform)
+Line 1: the hook (again, in text).
+Lines 2 to 4: the one useful point, in short lines.
+Line 5: the CTA ("Free on Google Play, link in bio" or "Save this for payday").
+Then hashtags where the platform uses them (Part 3 limits).
+If a caption mentions tax or take-home, include the word "estimate".
+
+Starter hashtag sets (rotate, check each one is not banned before using it, and drop any that bring irrelevant viewers)
+- Pay and payslips: #payslip #holidaypay #ukworkers #payday #taxcode
+- Agency and shifts: #agencywork #agencyworker #warehouselife #nightshift #shiftwork
+- Places and people: #ukjobs #workinguk #polesinuk (only on posts written for that audience)
+
+Video specs
+- Vertical 9:16, 1080 x 1920, 7 to 20 seconds for growth videos.
+- Burned in captions, large and high contrast, inside the safe zone.
+- Hook text on screen in the first frame. No logo intro, no slow fade in.
+- Screen recordings of Payweek: use the demo data or the worked example, never a real person's shifts or pay.
+- Cover image (thumbnail) with the hook in big text, so the profile grid reads like a menu.
+
+Image specs
+- Instagram and Facebook carousels: 1080 x 1350 (4:5), 5 to 8 slides, big text, one point per slide, last slide is the CTA.
+- Stories: 1080 x 1920, keep text out of the top and bottom 250 pixels.
+
+Comment reply templates (personalise each one, never paste the same text twice in a row)
+- Question about the app: answer it in one or two lines from Part 1, then "It's free on Google Play if you want to try it."
+- "Does it work with my agency?": "It works with any agency, because you put in the rates from your own contract."
+- "Is it a scam / why is it free?": "Fair question. No ads, no subscription, it never asks for bank details. One person built it for agency workers."
+- Someone says they were underpaid: "Sorry, that's rubbish. Keep a note of your shifts and ask your agency in writing, politely. If it's a big amount, ACAS (acas.org.uk) can help." Never tell them their employer broke the law.
+- Praise: thank them, and ask once if they'd leave an honest review on Google Play.
+
 Start now
 1. Tell me which accounts you can access and which you cannot.
 2. Audit each profile: name, bio, avatar, link, pinned post. Propose fixes so every bio says what Payweek is in one line and links to https://payweek.app. Example bio (no dashes): "Free app for UK agency workers. Check your payslip against your hours. Android and web."
