@@ -27,12 +27,13 @@ the searches the title has no room for.)
 
 ## Full description
 
+One line per paragraph on purpose: Play keeps every line break, so text
+wrapped at 80 columns shows up on phones as broken half-lines.
+
 ```
 Payweek tells you one thing fast: what your pay week is looking like.
 
-Built for agency workers paid weekly, across as many agencies as you juggle.
-Log a shift in seconds, see what you have earned so far, and check your
-payslip against what you were actually owed.
+Built for agency workers paid weekly, across as many agencies as you juggle. Log a shift in seconds, see what you have earned so far, and check your payslip against what you were actually owed.
 
 WORKS OUT YOUR REAL RATE
 Set up each agency once and Payweek prices every minute you work:
@@ -42,14 +43,10 @@ Set up each agency once and Payweek prices every minute you work:
 • Shifts that run past midnight, split across the right rates
 • Unpaid breaks taken out of the band they actually fall in
 
-Tap any shift to see exactly how the figure was reached: every band, every
-rate, every subtotal. No black box.
+Tap any shift to see exactly how the figure was reached: every band, every rate, every subtotal. No black box.
 
 CATCH AN UNDERPAYMENT
-Enter the gross from your payslip and Payweek tells you whether it matches or
-how far short it is, with the shift-by-shift comparison behind the number.
-Short? Send your agency a ready-written message listing every shift. Typed a
-figure wrong? Tap the week and fix it.
+Enter the gross from your payslip and Payweek tells you whether it matches or how far short it is, with the shift-by-shift comparison behind the number. Short? Send your agency a ready-written message listing every shift. Typed a figure wrong? Tap the week and fix it.
 
 BUILT FOR THE CAR PARK
 • Add a shift in seconds, or repeat your last one with one tap
@@ -62,13 +59,9 @@ BUILT FOR THE CAR PARK
 • Export everything to a spreadsheet whenever you want
 
 NO NONSENSE
-No ads. No tracking. Your data is yours: export it or delete it whenever you
-like.
+No ads. No tracking. Your data is yours: export it or delete it whenever you like.
 
-Payweek estimates pay from the hours and rates you enter. Add your tax code
-and it also estimates what is left after tax and National Insurance. That
-figure is an estimate, not a payslip. It is not a substitute for your payslip or advice
-from your agency, and it is not financial advice.
+Payweek estimates pay from the hours and rates you enter. Add your tax code and it also estimates what is left after tax and National Insurance. That figure is an estimate, not a payslip. It is not a substitute for your payslip or advice from your agency, and it is not financial advice.
 ```
 
 ## Graphics checklist
