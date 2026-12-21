@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home-screen widget. Colours are the app's own (src/index.css). -->
+<resources>
+    <color name="widget_void">#0B0F14</color>
+    <color name="widget_surface">#131A22</color>
+    <color name="widget_edge">#242E3A</color>
+    <color name="widget_accent">#5E9BFF</color>
+    <color name="widget_positive">#3AD29F</color>
+    <color name="widget_ink">#EEF3F8</color>
+    <color name="widget_muted">#8F9BAB</color>
+    <color name="widget_faint">#7D8A99</color>
+
+    <string name="widget_description">This week\'s pay so far, and clock in with one tap.</string>
+    <string name="widget_on_the_clock">On the clock</string>
+    <string name="widget_not_on_the_clock">Not on the clock</string>
+    <string name="widget_log_first">Log a shift first</string>
+    <string name="widget_since">since %1$s</string>
+    <string name="widget_clock_in">Clock in</string>
+    <string name="widget_clock_out">Clock out</string>
+    <string name="widget_open">Open</string>
+    <string name="widget_signed_out_title">Sign in</string>
+    <string name="widget_signed_out_detail">Open Payweek to see your week</string>
+</resources>

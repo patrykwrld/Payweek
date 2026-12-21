@@ -19,6 +19,7 @@ import { handleBack } from './lib/backButton'
 import { markSignedInHere } from './lib/returning'
 import { registerMutationDefaults } from './lib/offline'
 import { supabase } from './lib/supabase'
+import { SIGNED_OUT_SNAPSHOT, updateWidget } from './lib/widget'
 import './index.css'
 
 // Before anything reads the cache back: if the account on this device isn't
@@ -70,6 +71,8 @@ supabase.auth.onAuthStateChange((event, session) => {
     // they go out the moment the same person signs back in. The launch-time
     // check is what stops a handed-on phone showing the last account's data.
     forgetLastUser()
+    // The home-screen widget shows the week's pay; signed out, it shows none.
+    void updateWidget(SIGNED_OUT_SNAPSHOT)
     return
   }
   const userId = session?.user.id

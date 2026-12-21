@@ -1,0 +1,7 @@
+New: a Payweek widget for your home screen.
+• See this week's pay so far without opening the app
+• Clock in with one tap and watch the timer run
+• Clock out opens Payweek, where you hold to log the shift
+• The message to your agency when a payslip is short now reads more naturally
+
+To add it, press and hold an empty space on your home screen, tap Widgets, and find Payweek.

@@ -4,6 +4,7 @@ import { Spring } from '../lib/motion'
 import { ScreenSkeleton } from './states'
 import { useIsOnline, useQueuedWriteCount } from '../lib/offline'
 import { GearIcon, ListIcon, WalletIcon, WeekIcon } from './icons'
+import { WidgetSync } from './WidgetSync'
 
 // Four, down from five. Two of the five slots were setup rather than daily
 // use, and "Add" was a tab for something the home screen already offers three
@@ -171,6 +172,7 @@ export function Shell() {
   const bar = useRef<HTMLDivElement>(null)
   return (
     <div className="md:flex">
+      <WidgetSync />
       <nav
         className="
           fixed inset-x-0 bottom-0 z-30 border-t border-edge bg-void

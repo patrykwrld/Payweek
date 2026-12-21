@@ -20,9 +20,9 @@ import { looksLikeYesterday, previousDay } from '../lib/shiftDay'
 import { agencyTakeHome, takeHomeSetup } from '../lib/tax'
 import { formatDay, nowTime, todayISO } from '../lib/weeks'
 import type { Tables } from '../lib/database.types'
+import { setClockedInAt, useClockedInAt } from '../lib/clock'
 
 const NUDGE_DISMISSED = 'payweek-rates-nudge-dismissed'
-const CLOCK_KEY = 'payweek-clocked-in-at'
 
 /**
  * The longest a clock-out will log on its own. Sixteen hours is already a
@@ -59,10 +59,10 @@ export function QuickAdd() {
   /* The clock survives the app being backgrounded, which on a phone it will
      be for the whole shift. Only the start instant is stored; the elapsed
      time is derived on every read, so a WebView that was frozen for six hours
-     wakes up with the right number rather than the one it fell asleep on. */
-  const [clockedInAt, setClockedInAt] = useState<string | null>(() =>
-    localStorage.getItem(CLOCK_KEY),
-  )
+     wakes up with the right number rather than the one it fell asleep on.
+     It lives in lib/clock, shared with the home-screen widget, which can
+     start a clock-in without the app being open. */
+  const clockedInAt = useClockedInAt()
   const [, forceTick] = useState(0)
   useEffect(() => {
     if (clockedInAt === null) return
@@ -141,9 +141,7 @@ export function QuickAdd() {
   }
 
   function clockIn() {
-    const now = new Date().toISOString()
-    localStorage.setItem(CLOCK_KEY, now)
-    setClockedInAt(now)
+    setClockedInAt(new Date().toISOString())
   }
 
   function clockOut() {
@@ -164,7 +162,6 @@ export function QuickAdd() {
 
     const start = new Date(clockedInAt)
     const end = new Date(start.getTime() + minutes * 60_000)
-    localStorage.removeItem(CLOCK_KEY)
     setClockedInAt(null)
     log({
       agency_id: quickAgencyId ?? last.agency_id,

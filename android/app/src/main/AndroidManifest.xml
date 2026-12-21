@@ -38,6 +38,24 @@
             </intent-filter>
         </activity>
 
+        <!-- Home-screen widget: this week's pay and the clock. -->
+        <receiver
+            android:name=".widget.PayweekWidgetProvider"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/payweek_widget_info" />
+        </receiver>
+
+        <!-- The widget's Clock in button. Not exported: only our widget sends it. -->
+        <receiver
+            android:name=".widget.WidgetActionReceiver"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
